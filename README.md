@@ -13,7 +13,8 @@ University internship management system (MERN): seven roles, a 10-stage internsh
 | 1. Identity, roles and permissions | Built, see [docs/step-01-identity-and-permissions.md](docs/step-01-identity-and-permissions.md) |
 | 2. Scope engine | Built, see [docs/step-02-scope-engine.md](docs/step-02-scope-engine.md) |
 | 3. Supervisor assignments | Built, see [docs/step-03-supervisor-assignments.md](docs/step-03-supervisor-assignments.md) |
-| 4. Documents and approvals | Next |
+| 4. Documents, approvals and deadlines | Built, see [docs/step-04-documents-and-deadlines.md](docs/step-04-documents-and-deadlines.md) |
+| 5. Marking | Next |
 
 ## Quick start
 

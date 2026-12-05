@@ -9,4 +9,6 @@ module.exports = {
   AuditLog: require('./AuditLog'),
   Committee: require('./Committee'),
   SupervisorAssignment: require('./SupervisorAssignment'),
+  Submission: require('./Submission'),
+  Deadline: require('./Deadline'),
 };

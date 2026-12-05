@@ -18,6 +18,9 @@ const env = {
   mongoUri: required('MONGODB_URI', 'mongodb://127.0.0.1:27017/internbridge-test'),
   jwtSecret: required('JWT_SECRET', 'test-secret-that-is-long-enough-for-tests'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
+  // Where uploaded files are stored. Never served as a static folder: downloads go through a checked route.
+  uploadDir: process.env.UPLOAD_DIR || require('path').join(__dirname, '..', '..', 'uploads'),
+  maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 10,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   studentEmailDomains: (process.env.STUDENT_EMAIL_DOMAINS || 'university.edu.pk')
     .split(',')
