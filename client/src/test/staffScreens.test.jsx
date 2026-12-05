@@ -64,7 +64,7 @@ describe('Users (Internship Incharge)', () => {
     const { rows, errors } = await parseStudentExcel(file, programs);
     expect(errors).toEqual([]);
     expect(rows).toHaveLength(10);
-    expect(rows[0]).toMatchObject({ name: 'Ahmad Shahzad', regNo: 'FA22-BCS-101', program: 'bscs', semester: 7, section: 'A' });
+    expect(rows[0]).toMatchObject({ name: 'Ahmad Shahzad', regNo: 'FA24-BCS-101', program: 'bscs', semester: 7, section: 'A' });
   });
 
   test('creating a student shows the temporary password once', async () => {

@@ -74,7 +74,7 @@ async function seedDemoActivity(students, staff) {
 
   const stories = {
     // Interning, documents moving, marks complete and released.
-    'FA22-BCS-001': { faculty: faculty1, pi: programIncharge, run: async (s) => {
+    'FA24-BCS-001': { faculty: faculty1, pi: programIncharge, run: async (s) => {
       await Submission.create({ student: s._id, docType: 'intake', status: 'approved', form: intakeForm('Example Tech (demo)', 'Web Development Intern'), submittedAt: ago(32), decidedAt: ago(29), reviews: approveBy(faculty1, incharge) });
       await Submission.create({ student: s._id, docType: 'proposal', status: 'approved', file: demoPdf('Proposal'), submittedAt: ago(26), decidedAt: ago(25), reviews: approveBy(faculty1) });
       for (const week of [1, 2]) await Submission.create({ student: s._id, docType: 'weekly_log', weekNo: week, status: 'approved', file: demoPdf(`Week ${week} log`), submittedAt: ago(22 - week * 7), decidedAt: ago(21 - week * 7), reviews: approveBy(faculty1) });
@@ -83,19 +83,19 @@ async function seedDemoActivity(students, staff) {
       await giveMarks(s, 0.85, markers(faculty1), true);
     } },
     // Interning, proposal sent back with a comment, week 1 waiting for the supervisor.
-    'FA22-BCS-002': { faculty: faculty1, pi: programIncharge, run: async (s) => {
+    'FA24-BCS-002': { faculty: faculty1, pi: programIncharge, run: async (s) => {
       await Submission.create({ student: s._id, docType: 'intake', status: 'approved', form: intakeForm('Sample Analytics (demo)', 'Data Analyst Intern'), submittedAt: ago(20), decidedAt: ago(18), reviews: approveBy(faculty1, incharge) });
       await Submission.create({ student: s._id, docType: 'proposal', status: 'changes_requested', file: demoPdf('Proposal draft'), submittedAt: ago(6), reviews: [{ stage: 'faculty', reviewer: faculty1._id, role: 'faculty_supervisor', decision: 'request_changes', comment: 'Please add a week-by-week plan.', at: ago(5) }] });
       await Submission.create({ student: s._id, docType: 'weekly_log', weekNo: 1, status: 'submitted', currentStage: 0, file: demoPdf('Week 1 log'), submittedAt: ago(2) });
       await StudentProfile.updateOne({ _id: s._id }, { internshipStatus: 'interning' });
     } },
-    // FA22-BCS-003 has nothing on purpose: use it for the walk-through (assign, submit, approve).
+    // FA24-BCS-003 has nothing on purpose: use it for the walk-through (assign, submit, approve).
     // No supervisor yet, so only a draft.
-    'FA22-BSE-001': { run: async (s) => {
+    'FA24-BSE-001': { run: async (s) => {
       await Submission.create({ student: s._id, docType: 'intake', status: 'draft', form: intakeForm('Example Systems (demo)', 'QA Intern') });
     } },
     // Interning, final report approved, marks complete but not released yet (try "Release to student").
-    'FA22-BCS-004': { faculty: faculty2, pi: programIncharge, run: async (s) => {
+    'FA24-BCS-004': { faculty: faculty2, pi: programIncharge, run: async (s) => {
       await Submission.create({ student: s._id, docType: 'intake', status: 'approved', form: intakeForm('Example Cloud (demo)', 'DevOps Intern'), submittedAt: ago(60), decidedAt: ago(57), reviews: approveBy(faculty2, incharge) });
       await Submission.create({ student: s._id, docType: 'agreement', status: 'approved', file: demoPdf('Agreement'), submittedAt: ago(55), decidedAt: ago(53), reviews: approveBy(faculty2, incharge) });
       await Submission.create({ student: s._id, docType: 'final_report', status: 'approved', file: demoPdf('Final report'), submittedAt: ago(8), decidedAt: ago(6), reviews: approveBy(faculty2) });
@@ -103,18 +103,18 @@ async function seedDemoActivity(students, staff) {
       await giveMarks(s, 0.72, markers(faculty2), false);
     } },
     // Intake approved by the supervisor, now waiting for the office (Incharge / Committee queue).
-    'FA22-BCS-005': { faculty: faculty2, pi: programIncharge, run: async (s) => {
+    'FA24-BCS-005': { faculty: faculty2, pi: programIncharge, run: async (s) => {
       await Submission.create({ student: s._id, docType: 'intake', status: 'submitted', currentStage: 1, form: intakeForm('Example Mobile (demo)', 'Android Intern'), submittedAt: ago(3), reviews: approveBy(faculty2) });
     } },
     // BSSE: interning, marks released.
-    'FA22-BSE-002': { faculty: faculty3, pi: programInchargeSe, run: async (s) => {
+    'FA24-BSE-002': { faculty: faculty3, pi: programInchargeSe, run: async (s) => {
       await Submission.create({ student: s._id, docType: 'intake', status: 'approved', form: intakeForm('Example Fintech (demo)', 'Backend Intern'), submittedAt: ago(45), decidedAt: ago(42), reviews: approveBy(faculty3, incharge) });
       await Submission.create({ student: s._id, docType: 'reflective_summary', status: 'approved', file: demoPdf('Reflective summary'), submittedAt: ago(5), decidedAt: ago(4), reviews: approveBy(faculty3) });
       await StudentProfile.updateOne({ _id: s._id }, { internshipStatus: 'interning' });
       await giveMarks(s, 0.64, markers(faculty3), true);
     } },
     // BSSE: intake waiting for the supervisor (faculty3's queue).
-    'FA22-BSE-003': { faculty: faculty3, pi: programInchargeSe, run: async (s) => {
+    'FA24-BSE-003': { faculty: faculty3, pi: programInchargeSe, run: async (s) => {
       await Submission.create({ student: s._id, docType: 'intake', status: 'submitted', currentStage: 0, form: intakeForm('Example Games (demo)', 'Unity Intern'), submittedAt: ago(1) });
     } },
   };

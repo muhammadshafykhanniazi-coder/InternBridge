@@ -52,16 +52,16 @@ The charts library (Recharts) is large, so the Analytics page is **lazy-loaded**
 
 | Student | Supervisor | What is already there |
 |---|---|---|
-| FA22-BCS-001 Ali Raza | faculty1 | Interning. Intake and proposal approved, weeks 1-2 approved, **week 3 waiting for faculty1**. Marks complete and released. |
-| FA22-BCS-002 Hina Tariq | faculty1 | Interning. Proposal sent back with a comment, **week 1 waiting for faculty1**. |
-| FA22-BCS-003 Bilal Ahmed | none | Nothing. **Use this student for the walk-through** (assign, submit, approve). |
-| FA22-BCS-004 Usama Khalid | faculty2 | Interning. Marks complete, **ready to release** (Incharge → Marks). |
-| FA22-BCS-005 Maryam Iqbal | faculty2 | Intake approved by faculty2, **waiting in the Incharge / Committee queue**. |
-| FA22-BSE-001 Zara Noor | none | Draft intake (cannot submit until a supervisor is assigned). |
-| FA22-BSE-002 Hamza Rauf | faculty3 | Interning. Marks complete and released. |
-| FA22-BSE-003 Ayesha Siddiqui | faculty3 | **Intake waiting for faculty3**. |
+| FA24-BCS-001 Ali Raza | faculty1 | Interning. Intake and proposal approved, weeks 1-2 approved, **week 3 waiting for faculty1**. Marks complete and released. |
+| FA24-BCS-002 Hina Tariq | faculty1 | Interning. Proposal sent back with a comment, **week 1 waiting for faculty1**. |
+| FA24-BCS-003 Bilal Ahmed | none | Nothing. **Use this student for the walk-through** (assign, submit, approve). |
+| FA24-BCS-004 Usama Khalid | faculty2 | Interning. Marks complete, **ready to release** (Incharge → Marks). |
+| FA24-BCS-005 Maryam Iqbal | faculty2 | Intake approved by faculty2, **waiting in the Incharge / Committee queue**. |
+| FA24-BSE-001 Zara Noor | none | Draft intake (cannot submit until a supervisor is assigned). |
+| FA24-BSE-002 Hamza Rauf | faculty3 | Interning. Marks complete and released. |
+| FA24-BSE-003 Ayesha Siddiqui | faculty3 | **Intake waiting for faculty3**. |
 
-**More programs:** the demo now has BSCS, BSSE, **BAI** (BS Artificial Intelligence), **BDS** (BS Data Science) and **BCT** (BS Cyber Technology; the name is a guess). Each new program has a Program Incharge (`pi.bai@`, `pi.bds@`, `pi.bct@`), a Faculty Supervisor (`faculty.bai@`, `faculty.bds@`, `faculty.bct@`) and two students (`fa22-bai-001@` …). The first student of each has a story (BAI-001 interning with released marks, BDS-001 intake waiting for faculty.bds, BCT-001 interning); the second has nothing yet. The Incharge can add more programs on **Users → Programs**.
+**More programs:** the demo now has BSCS, BSSE, **BAI** (BS Artificial Intelligence), **BDS** (BS Data Science) and **BCT** (BS Cyber Technology; the name is a guess). Each new program has a Program Incharge (`pi.bai@`, `pi.bds@`, `pi.bct@`), a Faculty Supervisor (`faculty.bai@`, `faculty.bds@`, `faculty.bct@`) and two students (`fa24-bai-001@` …). The first student of each has a story (BAI-001 interning with released marks, BDS-001 intake waiting for faculty.bds, BCT-001 interning); the second has nothing yet. The Incharge can add more programs on **Users → Programs**.
 
 A student who already has documents or marks is never changed by running the seed again. Because demo marks exist, the marking policy shows as Locked.
 
@@ -107,3 +107,10 @@ Manual checks:
 | Average marks shows "–" | No student has all four evaluations finalized | Finish one student's marks (Step 8b walk-through) |
 | Audit log empty for the HOD | Nothing has happened in their department yet | Log in as a CS student and save the profile, then refresh |
 | 404 on `/api/v1/analytics/overview` | The API server is still running the old code | Restart `npm run dev` in `server` |
+
+## Email format (update)
+
+- Students: `fa24-bcs-080@isbstudent.comsats.edu.pk`, registration number `FA24-BCS-080`. Set by `STUDENT_EMAIL_DOMAINS` in `server/.env`. Student accounts with any other domain are refused.
+- Staff (demo data only): `incharge@comsats.edu.pk`, `pi.bscs@comsats.edu.pk` and so on. Set by `STAFF_EMAIL_DOMAIN`. Staff emails are not domain-checked.
+- Demo students are now FA24-BCS-001, FA24-BSE-001, FA24-BAI-001 and so on.
+- To clear old demo accounts (for example the old `@university.edu.pk` ones): `npm run db:reset`, then `npm run seed:demo`. This deletes everything in the database, so use it only on your development database. It refuses to run when `NODE_ENV=production`.

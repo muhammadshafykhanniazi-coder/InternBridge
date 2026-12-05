@@ -208,8 +208,8 @@ function StudentForm({ programs, onCreated }) {
     <form onSubmit={submit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="Full name" value={form.name} onChange={set('name')} required />
-        <Input label="University email" type="email" placeholder="fa22-bcs-010@..." value={form.email} onChange={set('email')} required />
-        <Input label="Registration no." placeholder="FA22-BCS-010" value={form.regNo} onChange={set('regNo')} required />
+        <Input label="University email" type="email" placeholder="fa24-bcs-080@isbstudent.comsats.edu.pk" value={form.email} onChange={set('email')} required />
+        <Input label="Registration no." placeholder="FA24-BCS-080" value={form.regNo} onChange={set('regNo')} required />
         <Select label="Program" value={form.program} onChange={set('program')} required>
           <option value="">Choose…</option>
           {programs.map((p) => (
@@ -385,7 +385,7 @@ function BulkUpload({ programs, onCreated }) {
           </button>
         </Alert>
       ) : (
-        <Input as="textarea" rows={6} label="Or paste CSV rows" value={text} onChange={(e) => setText(e.target.value)} placeholder={'Ali Raza,fa22-bcs-010@university.edu.pk,FA22-BCS-010,BSCS,7,A'} />
+        <Input as="textarea" rows={6} label="Or paste CSV rows" value={text} onChange={(e) => setText(e.target.value)} placeholder={'Ali Raza,fa24-bcs-080@isbstudent.comsats.edu.pk,FA24-BCS-080,BSCS,7,A'} />
       )}
       {problems.length > 0 && (
         <Alert tone="error">
