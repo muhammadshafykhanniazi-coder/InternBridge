@@ -156,7 +156,7 @@ Each route describes the data it accepts. `.strict()` refuses unknown fields, so
 ## 5. Run the automated tests
 
 ```bash
-npm run test:unit        # 50 tests, no database needed
+npm run test:unit        # 51 tests, no database needed
 npm run test:api:local   # API tests against the MongoDB already running on your computer
 ```
 
@@ -184,7 +184,7 @@ npm run test:api
 | `409 That email is already in use` | Duplicate account | Use another email or look the user up with `GET /users?search=` |
 | `400 Student email must end with @...` | Wrong domain | Set `STUDENT_EMAIL_DOMAINS` in `.env` to your university domain |
 | API tests hang on first run | Downloading MongoDB for tests | Wait a minute, or use `npm run test:api:local` |
-| `Missing required sub-document 'driver' in the client metadata document` | The MongoDB downloaded by mongodb-memory-server does not match the driver | Use `npm run test:api:local` with your installed MongoDB |
+| `Missing required sub-document 'driver' in the client metadata document` (only in tests) | Jest blocks the dynamic `import('os')` the MongoDB driver v7 uses, so the driver sent an empty handshake | Fixed in `src/config/db.js`: always connect through `connectDB()`, which hands the driver `os` directly |
 | `connect ECONNREFUSED 127.0.0.1:27017` during tests | Local MongoDB is not running | `sudo systemctl start mongod` (Linux) or start the MongoDB service (Windows) |
 
 ## 7. What comes next

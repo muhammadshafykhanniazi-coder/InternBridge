@@ -9,6 +9,7 @@
 //    temporary MongoDB (version pinned in package.json under config.mongodbMemoryServer).
 const crypto = require('crypto');
 const mongoose = require('mongoose');
+const { connectDB } = require('../../src/config/db');
 require('../../src/models'); // register every model so its indexes get built
 
 let mongod;
@@ -17,11 +18,11 @@ async function startDB() {
   const externalUri = process.env.MONGODB_TEST_URI;
   if (externalUri) {
     const dbName = `internbridge_test_${crypto.randomBytes(4).toString('hex')}`;
-    await mongoose.connect(externalUri, { dbName, serverSelectionTimeoutMS: 5000 });
+    await connectDB(externalUri, { dbName, serverSelectionTimeoutMS: 5000 });
   } else {
     const { MongoMemoryServer } = require('mongodb-memory-server');
     mongod = await MongoMemoryServer.create();
-    await mongoose.connect(mongod.getUri(), { serverSelectionTimeoutMS: 10000 });
+    await connectDB(mongod.getUri(), { serverSelectionTimeoutMS: 10000 });
   }
   await mongoose.syncIndexes(); // unique indexes must exist before the duplicate tests run
 }
