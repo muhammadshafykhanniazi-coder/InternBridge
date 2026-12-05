@@ -175,6 +175,7 @@ async function main() {
   if (env.nodeEnv === 'production') throw new Error('seed:demo is for development only.');
   await connectDB(env.mongoUri);
   const rows = await seedDemoData();
+  console.log(`Seeded ${require('mongoose').connection.host} / database "${require('mongoose').connection.name}"`);
   console.log(`\nDemo accounts (password for all: ${DEMO_PASSWORD})`);
   console.log('--------------------------------------------------');
   rows.forEach(([who, email]) => console.log(`${who.padEnd(26)} ${email}`));

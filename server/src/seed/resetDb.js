@@ -11,9 +11,19 @@ async function main() {
     throw new Error('db:reset is disabled when NODE_ENV=production.');
   }
   await connectDB(env.mongoUri);
-  const name = mongoose.connection.db.databaseName;
-  await mongoose.connection.db.dropDatabase();
-  console.log(`Dropped database "${name}". Now run: npm run seed:demo`);
+  const db = mongoose.connection.db;
+  const name = db.databaseName;
+  try {
+    await db.dropDatabase();
+  } catch (err) {
+    // A MongoDB Atlas user with "Read and write to any database" may not drop a whole database.
+    // Dropping every collection one by one gives the same clean start.
+    if (err.codeName !== 'Unauthorized' && err.code !== 13) throw err;
+    for (const { name: collection } of await db.listCollections({}, { nameOnly: true }).toArray()) {
+      if (!collection.startsWith('system.')) await db.dropCollection(collection);
+    }
+  }
+  console.log(`Emptied database "${name}". Now run: npm run seed:demo`);
   await disconnectDB();
 }
 
