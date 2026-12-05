@@ -162,12 +162,7 @@ npm run test:api:local   # API tests against the MongoDB already running on your
 
 `test:api:local` creates a throwaway database for each test file (named `internbridge_test_<random>`) and deletes it afterwards. Your real `internbridge` database is never touched.
 
-On Windows Command Prompt, the `VAR=value command` syntax does not work, so run instead:
-
-```
-set MONGODB_TEST_URI=mongodb://127.0.0.1:27017
-npm run test:api
-```
+These commands work the same on Linux, macOS and Windows (they use `cross-env` to set environment variables).
 
 `npm run test:api` without `MONGODB_TEST_URI` uses `mongodb-memory-server`, which downloads a temporary MongoDB (version pinned to 8.0.4 in `package.json`). Use it on a computer without MongoDB installed.
 
