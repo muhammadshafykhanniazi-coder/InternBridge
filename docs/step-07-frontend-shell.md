@@ -108,7 +108,12 @@ npm run build     # checks that the app compiles for production
 | API on another port | You changed `PORT` in `server/.env` | Create `client/.env` with `VITE_API_PROXY=http://localhost:<port>` |
 | A menu item says "arrives in Step 8" | That screen is not built yet | Expected. The API behind it already works |
 
-## 7. Next
+## 7. Portal name and logo
+
+- The name shown everywhere is **COMSATS University Islamabad Internship Portal**. It is set in one place: `client/src/config/brand.js`.
+- **Logo:** save the university logo as `client/public/logo.png` (a square PNG with a transparent background looks best). It then appears in the sidebar, on the login page and on the Site Supervisor page. Until the file exists, a simple placeholder mark is shown.
+
+## 8. Next
 
 Step 8: the real screens.
 - **Students:** the two dashboard panels (seeking vs interning), profile with a completeness bar, documents with deadlines and lock status, and opportunities.
