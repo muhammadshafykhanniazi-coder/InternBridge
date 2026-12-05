@@ -9,7 +9,8 @@
     "seed": "node src/seed/seed.js",
     "test": "jest",
     "test:unit": "jest --selectProjects unit",
-    "test:api": "jest --selectProjects api --runInBand"
+    "test:api": "jest --selectProjects api --runInBand",
+    "test:api:local": "MONGODB_TEST_URI=mongodb://127.0.0.1:27017 jest --selectProjects api --runInBand"
   },
   "keywords": [],
   "author": "",
@@ -56,5 +57,10 @@
         ]
       }
     ]
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "8.0.4"
+    }
   }
 }
