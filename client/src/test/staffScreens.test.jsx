@@ -132,6 +132,32 @@ describe('Review queue', () => {
     await userEvent.click(screen.getByRole('button', { name: /Approve/ }));
     expect(post).toHaveBeenCalledWith('/submissions/sub1/review', { decision: 'approve' });
   });
+  test('the Incharge reads the registration details and sees the signed form inside the page', async () => {
+    const withFile = { ...item, awaiting: 'incharge', file: { key: 'k1', originalName: 'registration.pdf', mimeType: 'application/pdf' } };
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const get = vi.spyOn(api, 'get').mockImplementation(async (path) => {
+      if (path === '/submissions/sub1/file') return { data: new Blob(['%PDF-1.4'], { type: 'application/pdf' }) };
+      return { data: { items: [withFile], total: 1 } };
+    });
+    renderWithAuth(<ReviewQueuePage />, { auth: staff('internship_incharge', ['documents:review']) });
+    expect(await screen.findByText('Internship registration form: Acme')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Review/ }));
+    expect(screen.getByText('Registration details filled in by the student')).toBeInTheDocument();
+    expect(screen.getByText('Backend Intern')).toBeInTheDocument();
+    const preview = await screen.findByTitle('Signed registration form preview');
+    expect(preview).toHaveAttribute('src', 'blob:preview');
+    expect(get).toHaveBeenCalledWith('/submissions/sub1/file', { responseType: 'blob' });
+    expect(screen.getByRole('button', { name: /Download/ })).toBeInTheDocument();
+  });
+
+  test('a registration form without a file says so, and the reviewer can still decide', async () => {
+    mockGet({ '/submissions': { items: [{ ...item, awaiting: 'incharge' }], total: 1 } });
+    renderWithAuth(<ReviewQueuePage />, { auth: staff('internship_incharge', ['documents:review']) });
+    await userEvent.click(await screen.findByRole('button', { name: /Review/ }));
+    expect(screen.getByText(/did not attach a signed registration form/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Approve/ })).toBeEnabled();
+  });
 });
 
 describe('Supervisor assignments', () => {

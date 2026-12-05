@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, ClipboardCheck, FileText, RotateCcw, XCircle } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, RotateCcw, XCircle } from 'lucide-react';
 import { api, errorMessage } from '../../api/client.js';
 import { useFetch } from '../../hooks/useFetch.js';
-import { openProtectedFile } from '../../hooks/useBlobUrl.js';
 import Card from '../../components/ui/Card.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -11,6 +10,7 @@ import Alert from '../../components/ui/Alert.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
+import FileViewer from '../../components/FileViewer.jsx';
 import { docByType } from '../../config/documents.js';
 
 const FORM_LABELS = {
@@ -65,6 +65,9 @@ export function ReviewPanel({ submission, onDone }) {
       </div>
 
       {submission.form && (
+        <h3 className="text-sm font-semibold text-slate-100">{submission.docType === 'intake' ? 'Registration details filled in by the student' : 'Form details'}</h3>
+      )}
+      {submission.form && (
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
           {Object.entries(submission.form).map(([k, v]) => (
             <div key={k}>
@@ -74,10 +77,12 @@ export function ReviewPanel({ submission, onDone }) {
           ))}
         </dl>
       )}
-      {submission.file && (
-        <Button variant="secondary" onClick={() => openProtectedFile(`/submissions/${submission._id}/file`)}>
-          <FileText className="h-4 w-4" /> Open {submission.file.originalName}
-        </Button>
+      {submission.file ? (
+        <FileViewer path={`/submissions/${submission._id}/file`} file={submission.file} title={submission.docType === 'intake' ? 'Signed registration form' : 'Uploaded file'} />
+      ) : (
+        submission.docType === 'intake' && (
+          <Alert tone="info">The student did not attach a signed registration form. Decide from the details above, or press Request changes and ask them to upload it.</Alert>
+        )
       )}
 
       {submission.reviews?.length > 0 && (
@@ -122,7 +127,7 @@ export default function ReviewQueuePage() {
   const columns = [
     { key: 'student', label: 'Student', render: (s) => <span className="font-medium text-white">{s.student?.user?.name}</span> },
     { key: 'regNo', label: 'Reg. no.', render: (s) => <span className="font-mono text-xs">{s.student?.regNo}</span> },
-    { key: 'doc', label: 'Document', render: docLabel },
+    { key: 'doc', label: 'Document', render: (s) => (s.form?.companyName ? `${docLabel(s)}: ${s.form.companyName}` : docLabel(s)) },
     { key: 'submittedAt', label: 'Submitted', render: (s) => (s.submittedAt ? new Date(s.submittedAt).toLocaleDateString() : '–') },
     {
       key: 'open',
@@ -144,7 +149,7 @@ export default function ReviewQueuePage() {
         <Spinner />
       ) : (
         <div className="grid gap-6 lg:grid-cols-5">
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <DataTable
               columns={columns}
               rows={items}
@@ -153,7 +158,7 @@ export default function ReviewQueuePage() {
               selectedKey={selectedId}
             />
           </div>
-          <div className="lg:col-span-2" ref={panel}>
+          <div className="lg:col-span-3" ref={panel}>
             {selected ? (
               <ReviewPanel
                 key={selected._id}
