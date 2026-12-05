@@ -7,6 +7,8 @@ const { P } = require('../constants/permissions');
 const v = require('../validators/student.validators');
 const studentService = require('../services/studentService');
 const assignmentService = require('../services/assignmentService');
+const markingService = require('../services/markingService');
+const mv = require('../validators/marking.validators');
 
 const router = express.Router();
 router.use(authenticateUser);
@@ -55,6 +57,42 @@ router.get(
   loadStudentInScope(),
   async (req, res) => {
     res.json({ assignments: await assignmentService.historyForStudent(req.student) });
+  }
+);
+
+// Marks of one student. Staff see finalized rows and their own draft; the student sees nothing until release.
+router.get(
+  '/:studentId/evaluations',
+  authorizePermission(P.MARKS_READ, P.MARKS_READ_OWN),
+  validate({ params: v.studentParams }),
+  attachScope,
+  loadStudentInScope(),
+  async (req, res) => {
+    res.json(await markingService.marksForStudent(req.student, req.user));
+  }
+);
+
+// Enter or update MY marks (draft). Committee, Incharge or the assigned Faculty Supervisor.
+router.post(
+  '/:studentId/evaluations',
+  authorizePermission(P.MARKS_AWARD_COMMITTEE, P.MARKS_AWARD_INCHARGE, P.MARKS_AWARD_FACULTY),
+  validate({ params: v.studentParams, body: mv.saveMarksSchema }),
+  attachScope,
+  loadStudentInScope(),
+  async (req, res) => {
+    res.json({ evaluation: await markingService.saveDraft(req.student, req.user, req.permissions, req.body, req) });
+  }
+);
+
+// Show the final marks to the student (only when every required evaluator has finalized).
+router.post(
+  '/:studentId/marks/release',
+  authorizePermission(P.MARKS_RELEASE),
+  validate({ params: v.studentParams }),
+  attachScope,
+  loadStudentInScope(),
+  async (req, res) => {
+    res.json({ result: await markingService.release(req.student, req) });
   }
 );
 

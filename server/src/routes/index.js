@@ -12,5 +12,9 @@ router.use('/committees', require('./committees.routes'));
 router.use('/assignments', require('./assignments.routes'));
 router.use('/submissions', require('./submissions.routes'));
 router.use('/deadlines', require('./deadlines.routes'));
+const marking = require('./marking.routes');
+router.use('/marking-policy', marking.policyRouter);
+router.use('/evaluations', marking.evaluationsRouter);
+router.use('/marks', marking.marksRouter);
 
 module.exports = router;
