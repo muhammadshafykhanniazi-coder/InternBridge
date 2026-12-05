@@ -121,22 +121,30 @@ async function review(submission, user, { decision, comment }, req) {
   }
 
   const before = { status: submission.status, stage };
-  submission.reviews.push({ stage, reviewer: user._id, role: user.roleCode, decision, comment });
-
+  const expectedStage = submission.currentStage;
+  const set = {};
   if (decision === 'approve') {
-    if (submission.currentStage === chain.length - 1) {
-      submission.status = 'approved';
-      submission.decidedAt = new Date();
+    if (expectedStage === chain.length - 1) {
+      set.status = 'approved';
+      set.decidedAt = new Date();
     } else {
-      submission.currentStage += 1; // passes to the next stage (e.g. faculty -> office)
+      set.currentStage = expectedStage + 1; // passes to the next stage (e.g. faculty -> office)
     }
   } else if (decision === 'request_changes') {
-    submission.status = 'changes_requested';
+    set.status = 'changes_requested';
   } else {
-    submission.status = 'rejected';
-    submission.decidedAt = new Date();
+    set.status = 'rejected';
+    set.decidedAt = new Date();
   }
-  await submission.save();
+
+  // Conditional update: it only succeeds if the document is still at the stage we read.
+  // If two reviewers click at the same moment, only the first one wins; the second gets 409.
+  const result = await Submission.updateOne(
+    { _id: submission._id, status: 'submitted', currentStage: expectedStage },
+    { $set: set, $push: { reviews: { stage, reviewer: user._id, role: user.roleCode, decision, comment } } }
+  );
+  if (result.matchedCount === 0) throw ApiError.conflict('Someone else decided on this document just now. Refresh and check.');
+  Object.assign(submission, set);
 
   // A fully approved intake form means the student is now doing an internship (dashboard panel, Step 8).
   if (submission.docType === 'intake' && submission.status === 'approved') {
