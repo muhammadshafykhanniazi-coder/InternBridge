@@ -14,7 +14,33 @@ describe('LoginPage', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'nope');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is wrong.');
-    expect(login).toHaveBeenCalledWith('ali@university.edu.pk', 'nope');
+    expect(login).toHaveBeenCalledWith('ali@university.edu.pk', 'nope', { portal: 'student' });
+  });
+
+  test('the Staff tab needs a role and sends it with the login', async () => {
+    const login = vi.fn().mockResolvedValue({ user: hodUser });
+    renderWithAuth(<LoginPage />, { auth: fakeAuth({ login }) });
+    expect(screen.queryByLabelText('Role')).not.toBeInTheDocument(); // Student tab has no role
+    await userEvent.click(screen.getByRole('tab', { name: 'Staff' }));
+    await userEvent.type(screen.getByLabelText('Email'), 'hod.cs@comsats.edu.pk');
+    await userEvent.type(screen.getByLabelText('Password'), 'Demo@12345');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose your role.');
+    expect(login).not.toHaveBeenCalled();
+    await userEvent.selectOptions(screen.getByLabelText('Role'), 'hod');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(login).toHaveBeenCalledWith('hod.cs@comsats.edu.pk', 'Demo@12345', { portal: 'staff', role: 'hod' });
+  });
+
+  test('a student account on the Staff tab shows the server message', async () => {
+    const login = vi.fn().mockRejectedValue({ response: { data: { error: { code: 'WRONG_PORTAL', message: 'This is a student account. Please sign in on the Student tab.' } } } });
+    renderWithAuth(<LoginPage />, { auth: fakeAuth({ login }) });
+    await userEvent.click(screen.getByRole('tab', { name: 'Staff' }));
+    await userEvent.selectOptions(screen.getByLabelText('Role'), 'faculty_supervisor');
+    await userEvent.type(screen.getByLabelText('Email'), 'fa24-bcs-001@isbstudent.comsats.edu.pk');
+    await userEvent.type(screen.getByLabelText('Password'), 'Demo@12345');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Student tab');
   });
 });
 

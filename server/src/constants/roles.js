@@ -33,4 +33,13 @@ const ROLE_NAMES = Object.freeze({
 // Roles that log in with an email and password.
 const ACCOUNT_ROLES = Object.freeze(Object.values(ROLES).filter((r) => r !== ROLES.SITE_SUPERVISOR));
 
-module.exports = { ROLES, SCOPE_TYPES, ROLE_NAMES, ACCOUNT_ROLES };
+// Roles that sign in on the Staff tab of the login page (everyone except students and site supervisors).
+const STAFF_ROLES = Object.freeze([
+  ROLES.COMMITTEE,
+  ROLES.INTERNSHIP_INCHARGE,
+  ROLES.PROGRAM_INCHARGE,
+  ROLES.HOD,
+  ROLES.FACULTY_SUPERVISOR,
+]);
+
+module.exports = { ROLES, SCOPE_TYPES, ROLE_NAMES, ACCOUNT_ROLES, STAFF_ROLES };

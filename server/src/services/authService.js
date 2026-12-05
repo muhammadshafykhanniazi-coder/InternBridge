@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const ApiError = require('../utils/ApiError');
 const { User } = require('../models');
+const { ROLES, ROLE_NAMES } = require('../constants/roles');
 const { verifyPassword, hashPassword, SALT_ROUNDS } = require('../utils/password');
 const { signAccessToken } = require('../utils/tokens');
 const { logAudit, AUDIT_ACTIONS } = require('./auditService');
@@ -10,7 +11,20 @@ const { logAudit, AUDIT_ACTIONS } = require('./auditService');
 // long as a login with a wrong password (hides which emails exist).
 const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), SALT_ROUNDS);
 
-async function login({ email, password }, req) {
+// After the password is checked: is this account allowed on the tab (and role) it used?
+// Returns an error message, or null when it is fine.
+function portalProblem(user, portal, role) {
+  if (!portal) return null;
+  const isStudent = user.roleCode === ROLES.STUDENT;
+  if (portal === 'student' && !isStudent) return 'This is a staff account. Please sign in on the Staff tab.';
+  if (portal === 'staff' && isStudent) return 'This is a student account. Please sign in on the Student tab.';
+  if (portal === 'staff' && role !== user.roleCode) {
+    return `This account is not registered as ${ROLE_NAMES[role]}. Choose the role that matches your account.`;
+  }
+  return null;
+}
+
+async function login({ email, password, portal, role }, req) {
   const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash +tokenVersion');
   const ok = await verifyPassword(password, user ? user.passwordHash : DUMMY_HASH);
 
@@ -25,6 +39,21 @@ async function login({ email, password }, req) {
       entityId: user?._id,
     });
     throw ApiError.unauthorized('Email or password is incorrect.');
+  }
+
+  // Checked only after a correct password, so a stranger cannot use it to learn who is staff.
+  const problem = portalProblem(user, portal, role);
+  if (problem) {
+    await logAudit({
+      req,
+      actor: user._id,
+      actorRole: user.roleCode,
+      action: AUDIT_ACTIONS.LOGIN_FAILED,
+      entityType: 'User',
+      entityId: user._id,
+      reason: `wrong ${portal} tab${role ? ` (picked ${role})` : ''}`,
+    });
+    throw ApiError.forbidden(problem, 'WRONG_PORTAL');
   }
 
   user.lastLoginAt = new Date();
@@ -59,4 +88,4 @@ async function logout(userId, req) {
   await logAudit({ req, action: AUDIT_ACTIONS.LOGOUT, entityType: 'User', entityId: userId });
 }
 
-module.exports = { login, changePassword, logout };
+module.exports = { login, changePassword, logout, portalProblem };
