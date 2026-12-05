@@ -297,6 +297,24 @@ describe('Lists and read-only roles', () => {
     expect(queue.body.items.map((s) => s.student.regNo)).toContain('FA22-BCS-002');
   });
 
+  test('a rejected document leaves every queue; the student can fix it and submit again', async () => {
+    const draft = await startIntake();
+    await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
+    const rejected = await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'reject', comment: 'The company is not registered.' });
+    expect(rejected.body.submission?.status ?? (await Submission.findById(draft._id)).status).toBe('rejected');
+    for (const who of ['faculty', 'committee', 'incharge']) {
+      expect([who, (await as(who).get('/api/v1/submissions?awaiting=me')).body.total]).toEqual([who, 0]);
+    }
+    expect((await as('student').get('/api/v1/me')).body.profile.internshipStatus).toBe('seeking');
+
+    const fixed = await as('student').patch(`/api/v1/submissions/${draft._id}`, { form: { ...INTAKE, companyName: 'Registered Software Ltd' } });
+    expect(fixed.status).toBe(200);
+    expect((await as('student').post(`/api/v1/submissions/${draft._id}/submit`)).status).toBe(200);
+    const again = await Submission.findById(draft._id);
+    expect([again.status, again.currentStage, again.reviews.length]).toEqual(['submitted', 0, 1]);
+    expect((await as('faculty').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);
+  });
+
   test('HOD and Program Incharge can read but not review', async () => {
     const draft = await startIntake();
     await as('student').post(`/api/v1/submissions/${draft._id}/submit`);

@@ -20,7 +20,8 @@ export const STATUS = {
   rejected: { label: 'Rejected', tone: 'rose' },
 };
 
-export const EDITABLE = ['draft', 'changes_requested'];
+// Same as the server: a rejected document can be fixed and submitted again.
+export const EDITABLE = ['draft', 'changes_requested', 'rejected'];
 
 // Who the document is waiting for, in plain words.
 export function waitingFor(submission) {
