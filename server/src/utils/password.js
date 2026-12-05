@@ -1,7 +1,8 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 
-const SALT_ROUNDS = 12;
+// 12 rounds is a good real-world cost. Tests use 4 so they run fast on slower laptops.
+const SALT_ROUNDS = process.env.NODE_ENV === 'test' ? 4 : 12;
 
 // At least 8 characters with an uppercase letter, a lowercase letter, a digit and a symbol.
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,128}$/;
@@ -34,4 +35,4 @@ function generateTempPassword() {
   return chars.join('');
 }
 
-module.exports = { hashPassword, verifyPassword, generateTempPassword, PASSWORD_RULE, PASSWORD_RULE_TEXT };
+module.exports = { SALT_ROUNDS, hashPassword, verifyPassword, generateTempPassword, PASSWORD_RULE, PASSWORD_RULE_TEXT };

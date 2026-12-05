@@ -156,12 +156,15 @@ Each route describes the data it accepts. `.strict()` refuses unknown fields, so
 ## 5. Run the automated tests
 
 ```bash
-npm run test:unit   # 50 tests, no database needed
-npm run test:api    # starts an in-memory MongoDB; the first run downloads it (about 100 MB)
-npm test            # both
+npm run test:unit        # 51 tests, no database needed
+npm run test:api:local   # API tests against the MongoDB already running on your computer
 ```
 
-**Honest status:** the unit tests (50) were run and pass. The API tests in `tests/api` were written but **not run yet**, because the environment this was built in cannot download MongoDB. Please run `npm run test:api` on your computer and send me any failures.
+`test:api:local` creates a throwaway database for each test file (named `internbridge_test_<random>`) and deletes it afterwards. Your real `internbridge` database is never touched.
+
+These commands work the same on Linux, macOS and Windows (they use `cross-env` to set environment variables).
+
+`npm run test:api` without `MONGODB_TEST_URI` uses `mongodb-memory-server`, which downloads a temporary MongoDB (version pinned to 8.0.4 in `package.json`). Use it on a computer without MongoDB installed.
 
 ## 6. Common errors and fixes
 
@@ -175,7 +178,9 @@ npm test            # both
 | `403 PASSWORD_CHANGE_REQUIRED` | Still on the temporary password | Call `POST /auth/change-password` first |
 | `409 That email is already in use` | Duplicate account | Use another email or look the user up with `GET /users?search=` |
 | `400 Student email must end with @...` | Wrong domain | Set `STUDENT_EMAIL_DOMAINS` in `.env` to your university domain |
-| API tests hang on first run | Downloading MongoDB for tests | Wait a minute; behind a firewall, set `MONGOMS_SYSTEM_BINARY` to your local `mongod` path |
+| API tests hang on first run | Downloading MongoDB for tests | Wait a minute, or use `npm run test:api:local` |
+| `Missing required sub-document 'driver' in the client metadata document` (only in tests) | Jest blocks the dynamic `import('os')` the MongoDB driver v7 uses, so the driver sent an empty handshake | Fixed in `src/config/db.js`: always connect through `connectDB()`, which hands the driver `os` directly |
+| `connect ECONNREFUSED 127.0.0.1:27017` during tests | Local MongoDB is not running | `sudo systemctl start mongod` (Linux) or start the MongoDB service (Windows) |
 
 ## 7. What comes next
 

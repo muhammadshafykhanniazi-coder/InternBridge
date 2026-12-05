@@ -7,9 +7,10 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed": "node src/seed/seed.js",
-    "test": "jest",
-    "test:unit": "jest --selectProjects unit",
-    "test:api": "jest --selectProjects api --runInBand"
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
+    "test:unit": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --selectProjects unit",
+    "test:api": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --selectProjects api --runInBand",
+    "test:api:local": "cross-env NODE_OPTIONS=--experimental-vm-modules MONGODB_TEST_URI=mongodb://127.0.0.1:27017 jest --selectProjects api --runInBand"
   },
   "keywords": [],
   "author": "",
@@ -27,6 +28,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "cross-env": "^10.1.0",
     "jest": "^30.5.2",
     "mongodb-memory-server": "^11.4.0",
     "nodemon": "^3.1.14",
@@ -53,8 +55,14 @@
         ],
         "setupFiles": [
           "<rootDir>/tests/helpers/env.js"
-        ]
+        ],
+        "testTimeout": 30000
       }
     ]
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "8.0.4"
+    }
   }
 }
