@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { api } from '../api/client.js';
-import UsersPage, { parseStudentCsv } from '../pages/staff/UsersPage.jsx';
+import UsersPage, { parseStudentCsv, parseStudentRows, parseStudentExcel } from '../pages/staff/UsersPage.jsx';
 import ReviewQueuePage from '../pages/staff/ReviewQueuePage.jsx';
 import AssignmentsPage from '../pages/staff/AssignmentsPage.jsx';
 import MarksPage from '../pages/staff/MarksPage.jsx';
@@ -40,7 +40,31 @@ describe('Users (Internship Incharge)', () => {
       { name: 'Ali Raza', email: 'ali@u.pk', regNo: 'FA22-BCS-010', program: 'p1', semester: 7, section: 'A' },
       { name: 'Khan, Sara', email: 'sara@u.pk', regNo: 'FA22-BSE-002', program: 'p2', semester: 7 },
     ]);
-    expect(errors).toEqual(['Line 3: unknown program "MBA".']);
+    expect(errors).toEqual(['Line 4: unknown program "MBA".']); // line numbers count the header, like Excel rows
+  });
+
+  test('parseStudentRows reads Excel cells: numbers, any column order, blank rows', () => {
+    const cells = [
+      ['Program', 'Name', 'Email', 'Reg No', 'Semester', 'Section'],
+      ['BSSE', 'Rabia Anwar', 'rabia@u.pk', 'FA22-BSE-102', 7, null],
+      [null, null, null, null, null, null],
+      ['BSCS', 'Bad Semester', 'x@u.pk', 'FA22-BCS-1', 'seven', 'A'],
+    ];
+    const { rows, errors } = parseStudentRows(cells, PROGRAMS.items);
+    expect(rows).toEqual([{ name: 'Rabia Anwar', email: 'rabia@u.pk', regNo: 'FA22-BSE-102', program: 'p2', semester: 7, line: 2 }]);
+    expect(errors).toEqual(['Line 4: semester must be a number.']);
+  });
+
+  test('parseStudentExcel reads the sample .xlsx file shipped in docs/samples', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const bytes = readFileSync(resolve(process.cwd(), '../docs/samples/students-sample.xlsx'));
+    const file = new File([bytes], 'students-sample.xlsx');
+    const programs = ['BSCS', 'BSSE', 'BAI', 'BDS', 'BCT'].map((code) => ({ _id: code.toLowerCase(), code }));
+    const { rows, errors } = await parseStudentExcel(file, programs);
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(10);
+    expect(rows[0]).toMatchObject({ name: 'Ahmad Shahzad', regNo: 'FA22-BCS-101', program: 'bscs', semester: 7, section: 'A' });
   });
 
   test('creating a student shows the temporary password once', async () => {

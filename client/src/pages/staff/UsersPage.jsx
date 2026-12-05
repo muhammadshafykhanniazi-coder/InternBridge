@@ -45,22 +45,50 @@ function splitCsvLine(line) {
   return out;
 }
 
-// CSV columns: name,email,regNo,program,semester,section  (program = code like BSCS)
-// Returns rows ready for POST /users/students/bulk, plus problems found before sending.
-export function parseStudentCsv(text, programs) {
+const COLUMNS = ['name', 'email', 'regno', 'program', 'semester', 'section'];
+
+// Turns rows of cells (from a CSV or an Excel sheet) into students for POST /users/students/bulk.
+// If the first row is a header (it contains "name" and "email"), columns are matched by their names,
+// so the order does not matter. Without a header the order is name,email,regNo,program,semester,section.
+// program is the program code, like BSCS. Returns { rows, errors } with problems found before sending.
+export function parseStudentRows(cells, programs) {
   const byCode = new Map(programs.map((p) => [p.code.toUpperCase(), p._id]));
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (lines.length && /^name\s*,/i.test(lines[0])) lines.shift(); // header row
+  const clean = cells.map((r) => (r ?? []).map((c) => (c === null || c === undefined ? '' : String(c).trim())));
+  const filled = clean.map((r, i) => ({ r, line: i + 1 })).filter(({ r }) => r.some(Boolean));
+  let index = Object.fromEntries(COLUMNS.map((c, i) => [c, i]));
+  if (filled.length) {
+    const head = filled[0].r.map((c) => c.toLowerCase().replace(/[^a-z]/g, ''));
+    if (head.includes('name') && head.includes('email')) {
+      index = Object.fromEntries(COLUMNS.map((c) => [c, head.indexOf(c === 'regno' ? 'regno' : c)]));
+      if (index.regno < 0) index.regno = head.findIndex((h) => h.startsWith('reg'));
+      filled.shift();
+    }
+  }
   const rows = [];
   const errors = [];
-  lines.forEach((line, i) => {
-    const [name, email, regNo, programCode = '', semester, section] = splitCsvLine(line);
+  filled.forEach(({ r, line }) => {
+    const get = (c) => (index[c] >= 0 ? r[index[c]] ?? '' : '');
+    const [name, email, regNo, programCode, semester, section] = COLUMNS.map(get);
     const program = byCode.get(programCode.toUpperCase());
-    if (!name || !email || !regNo || !semester) errors.push(`Line ${i + 1}: needs name, email, regNo, program and semester.`);
-    else if (!program) errors.push(`Line ${i + 1}: unknown program "${programCode}".`);
-    else rows.push({ name, email, regNo, program, semester: Number(semester), ...(section ? { section } : {}) });
+    if (!name || !email || !regNo || !semester) errors.push(`Line ${line}: needs name, email, regNo, program and semester.`);
+    else if (!program) errors.push(`Line ${line}: unknown program "${programCode}".`);
+    else if (!Number.isInteger(Number(semester))) errors.push(`Line ${line}: semester must be a number.`);
+    else rows.push({ name, email, regNo, program, semester: Number(semester), ...(section ? { section } : {}), line });
   });
   return { rows, errors };
+}
+
+// CSV text -> students (same rules as above).
+export function parseStudentCsv(text, programs) {
+  const result = parseStudentRows(text.split(/\r?\n/).map(splitCsvLine), programs);
+  return { rows: result.rows.map(({ line, ...r }) => r), errors: result.errors };
+}
+
+// Excel (.xlsx) file -> students. The reader library is loaded only when needed.
+export async function parseStudentExcel(file, programs) {
+  const { default: readXlsxFile } = await import('read-excel-file/browser');
+  const sheets = await readXlsxFile(file);
+  return parseStudentRows(sheets[0]?.data ?? [], programs);
 }
 
 function UserList({ refreshKey }) {
@@ -276,55 +304,89 @@ function StaffForm({ programs, departments, onCreated }) {
   );
 }
 
+function downloadCsv(name, lines) {
+  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 function BulkUpload({ programs, onCreated }) {
   const [text, setText] = useState('');
+  const [excel, setExcel] = useState(null); // { name, rows, errors } from an .xlsx file
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState([]);
   const [result, setResult] = useState(null);
 
   async function readFile(file) {
-    if (file) setText(await file.text());
+    if (!file) return;
+    setResult(null);
+    setProblems([]);
+    if (/\.xlsx$/i.test(file.name)) {
+      try {
+        const parsed = await parseStudentExcel(file, programs);
+        setExcel({ name: file.name, ...parsed });
+        setProblems(parsed.errors);
+        setText('');
+      } catch {
+        setProblems(['This file could not be read. Save it as .xlsx (Excel Workbook) and try again.']);
+      }
+    } else {
+      setExcel(null);
+      setText(await file.text());
+    }
   }
 
   async function send() {
-    const { rows, errors } = parseStudentCsv(text, programs);
-    setProblems(errors);
+    const parsed = excel ?? parseStudentRows(text.split(/\r?\n/).map(splitCsvLine), programs);
+    setProblems(parsed.errors);
     setResult(null);
-    if (errors.length || rows.length === 0) return;
+    if (parsed.errors.length || parsed.rows.length === 0) return;
     setBusy(true);
+    const lines = parsed.rows.map((r) => r.line);
+    const students = parsed.rows.map(({ line, ...r }) => r);
     try {
-      const { data } = await api.post('/users/students/bulk', { students: rows });
-      setResult(data);
+      const { data } = await api.post('/users/students/bulk', { students });
+      setResult({ ...data, lines });
       onCreated();
     } catch (err) {
       // 400 still carries { created, failed } when every row failed.
-      if (err.response?.data?.failed) setResult(err.response.data);
+      if (err.response?.data?.failed) setResult({ ...err.response.data, lines });
       else setProblems([errorMessage(err)]);
     } finally {
       setBusy(false);
     }
   }
 
-  function downloadPasswords() {
-    const csv = ['email,tempPassword', ...result.created.map((c) => `${c.email},${c.tempPassword}`)].join('\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'new-student-passwords.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  }
+  const fileLine = (row) => result?.lines?.[row - 1] ?? row;
 
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        One student per line: <span className="font-mono text-slate-200">name,email,regNo,program,semester,section</span>. Program is the code, like BSCS. A header row is skipped.
+        Upload an <b className="text-slate-200">Excel (.xlsx)</b> or <b className="text-slate-200">CSV</b> file with the columns{' '}
+        <span className="font-mono text-slate-200">name, email, regNo, program, semester, section</span>. Program is the code, like BSCS. The first row can be a header.
       </p>
-      <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-ink-800 px-4 py-2.5 text-sm font-semibold text-slate-100 ring-1 ring-inset ring-line hover:bg-ink-700">
-        <Upload className="h-4 w-4" /> Choose CSV file
-        <input type="file" accept=".csv,text/csv" className="hidden" aria-label="CSV file" onChange={(e) => readFile(e.target.files[0])} />
-      </label>
-      <Input as="textarea" rows={6} label="Or paste the rows" value={text} onChange={(e) => setText(e.target.value)} placeholder={'Ali Raza,fa22-bcs-010@cuiatd.edu.pk,FA22-BCS-010,BSCS,7,A'} />
+      <div className="flex flex-wrap gap-3">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink hover:bg-accent-strong">
+          <Upload className="h-4 w-4" /> Choose Excel or CSV file
+          <input type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" aria-label="Excel or CSV file" onChange={(e) => readFile(e.target.files[0])} />
+        </label>
+        <a href="/students-template.xlsx" download className="inline-flex items-center gap-2 rounded-xl bg-ink-800 px-4 py-2.5 text-sm font-semibold text-slate-100 ring-1 ring-inset ring-line hover:bg-ink-700">
+          Download Excel template
+        </a>
+      </div>
+      {excel ? (
+        <Alert tone={excel.errors.length ? 'warning' : 'info'}>
+          {excel.name}: {excel.rows.length} student(s) ready{excel.errors.length ? `, ${excel.errors.length} line(s) need fixing` : ''}.{' '}
+          <button type="button" className="underline" onClick={() => setExcel(null)}>
+            Remove file
+          </button>
+        </Alert>
+      ) : (
+        <Input as="textarea" rows={6} label="Or paste CSV rows" value={text} onChange={(e) => setText(e.target.value)} placeholder={'Ali Raza,fa22-bcs-010@university.edu.pk,FA22-BCS-010,BSCS,7,A'} />
+      )}
       {problems.length > 0 && (
         <Alert tone="error">
           <ul className="list-disc pl-4">
@@ -334,7 +396,7 @@ function BulkUpload({ programs, onCreated }) {
           </ul>
         </Alert>
       )}
-      <Button onClick={send} loading={busy} disabled={!text.trim()}>
+      <Button onClick={send} loading={busy} disabled={!(excel?.rows.length || text.trim())}>
         <UsersRound className="h-4 w-4" /> Create accounts
       </Button>
       {result && (
@@ -346,16 +408,23 @@ function BulkUpload({ programs, onCreated }) {
             <ul className="space-y-1 text-rose-300">
               {result.failed.map((f) => (
                 <li key={f.row}>
-                  Row {f.row} ({f.email}): {f.error}
+                  Line {fileLine(f.row)} ({f.email}): {f.error}
                 </li>
               ))}
             </ul>
           )}
-          {result.created.length > 0 && (
-            <Button variant="secondary" onClick={downloadPasswords}>
-              Download temporary passwords (CSV)
-            </Button>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {result.created.length > 0 && (
+              <Button variant="secondary" onClick={() => downloadCsv('new-student-passwords.csv', ['email,tempPassword', ...result.created.map((c) => `${c.email},${c.tempPassword}`)])}>
+                Download temporary passwords (CSV)
+              </Button>
+            )}
+            {result.failed.length > 0 && (
+              <Button variant="ghost" onClick={() => downloadCsv('upload-errors.csv', ['line,email,error', ...result.failed.map((f) => `${fileLine(f.row)},${f.email},"${String(f.error).replace(/"/g, "'")}"`)])}>
+                Download error report
+              </Button>
+            )}
+          </div>
         </Card>
       )}
     </div>
