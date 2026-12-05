@@ -181,7 +181,7 @@ export default function LoginPage() {
               type="email"
               autoComplete="email"
               required
-              placeholder={tab === 'student' ? 'fa24-bcs-080@isbstudent.comsats.edu.pk' : 'name@comsats.edu.pk'}
+              placeholder={tab === 'student' ? 'fa24-bcs-080@isbstudent.comsats.edu.pk' : 'firstname.lastname@comsats.edu.pk'}
               hint="Your university email address."
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}

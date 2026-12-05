@@ -68,7 +68,7 @@ cd server && npm run dev          # terminal 1
 cd ~/InternBridge/client && npm run dev   # terminal 2, open http://localhost:5173
 ```
 
-Demo accounts all use `Demo@12345`. Run `npm run seed:demo` again to get the demo Internship Incharge, `incharge@<your student domain>` (the seed prints the exact email).
+Demo accounts all use `Demo@12345`. Run `npm run seed:demo` again to get the demo Internship Incharge, `kamran.javed@comsats.edu.pk` (see docs/demo-accounts.md).
 
 ## How to test
 
@@ -81,7 +81,7 @@ npm run build
 A full walk-through for the demo/viva:
 
 1. **Incharge → Users → Add student.** Create a student. Copy the temporary password. Log in as that student in a private window: you are asked to change the password.
-2. **pi.bscs → Supervisor assignments.** Assign the new student (if BSCS) to Mr Usman Tariq. For a BSSE student use `pi.bsse` and Mr Faisal Iqbal. Without a supervisor the student cannot submit.
+2. **imran.ali (Program Incharge) → Supervisor assignments.** Assign the new student (if BSCS) to Mr Usman Tariq. For a BSSE student use `nadia.aslam` and Mr Faisal Iqbal. Without a supervisor the student cannot submit.
 3. **Incharge → Deadlines.** Add an intake form deadline for next week.
 4. **Student → My documents.** Fill in and submit the intake form.
 5. **The supervisor (faculty1, or faculty3 for BSSE) → Review queue.** Approve it. It disappears from your queue.
@@ -100,5 +100,5 @@ A full walk-through for the demo/viva:
 | Marks box missing for you | The marking policy gives your role 0 marks, or the intake form is not approved yet | Check Marking policy, or approve the intake first |
 | "The marking policy is locked…" | Marks were already entered | By design: marks already given must not change meaning |
 | Release button does not appear | Not every evaluator has finalized (site supervisor included) | Wait for the remaining evaluators |
-| Student gets "You do not have a Faculty Supervisor yet" when submitting | Every document goes to the Faculty Supervisor first; with no supervisor it would wait in nobody's queue | Log in as `pi.bscs@...`, assign a supervisor on Supervisor assignments, then submit again |
-| Assignments page has no checkboxes | Only the Program Incharge can assign | Log in as `pi.bscs@...` |
+| Student gets "You do not have a Faculty Supervisor yet" when submitting | Every document goes to the Faculty Supervisor first; with no supervisor it would wait in nobody's queue | Log in as `imran.ali@comsats.edu.pk`, assign a supervisor on Supervisor assignments, then submit again |
+| Assignments page has no checkboxes | Only the Program Incharge can assign | Log in as `imran.ali@comsats.edu.pk` |

@@ -46,9 +46,9 @@ cd ../client && npm test
 By hand (`npm run dev` in both folders, password `Demo@12345`):
 
 1. Student tab: `fa24-bcs-003@isbstudent.comsats.edu.pk`. Open *My documents* and then *Internship registration form*. Fill it in, optionally attach a PDF, and press **Submit for review**. The badge says "with Internship Incharge".
-2. Staff tab, role Program Incharge: `pi.bscs@comsats.edu.pk`. On *Supervisor assignments*, FA24-BCS-003 is **not** listed yet.
-3. Staff tab, role Internship Incharge: `incharge@comsats.edu.pk`. In the *Review queue*, approve FA24-BCS-003.
-4. Still as the Incharge (or as the Program Incharge): *Supervisor assignments* now lists FA24-BCS-003. Pick it, choose `faculty2`, and assign.
+2. Staff tab, role Program Incharge: `imran.ali@comsats.edu.pk`. On *Supervisor assignments*, FA24-BCS-003 is **not** listed yet.
+3. Staff tab, role Internship Incharge: `kamran.javed@comsats.edu.pk`. In the *Review queue*, approve FA24-BCS-003.
+4. Still as the Incharge (or as the Program Incharge): *Supervisor assignments* now lists FA24-BCS-003. Pick it, choose Ms Hira Shah, and assign.
 5. Back as the student: the dashboard shows Panel 2, and the proposal can now be submitted to the supervisor.
 
 ## Common errors
