@@ -64,7 +64,7 @@ export default function SiteEvaluationPage() {
   if (!info && !loadError) return <FullPageSpinner />;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-brand-50 to-slate-50 px-4 py-10">
+    <div className="min-h-screen bg-gradient-to-b from-ink-900 to-ink-950 px-4 py-10">
       <div className="mx-auto max-w-2xl">
         <div className="mb-8 flex justify-center">
           <Logo />
@@ -72,41 +72,41 @@ export default function SiteEvaluationPage() {
 
         {loadError && (
           <Card className="p-8 text-center">
-            <h1 className="text-lg font-semibold text-slate-900">{loadError.status === 410 ? 'This link can no longer be used' : 'Link not valid'}</h1>
-            <p className="mt-2 text-sm text-slate-500">{loadError.message}</p>
+            <h1 className="text-lg font-semibold text-white">{loadError.status === 410 ? 'This link can no longer be used' : 'Link not valid'}</h1>
+            <p className="mt-2 text-sm text-muted">{loadError.message}</p>
           </Card>
         )}
 
         {done && (
           <Card className="p-10 text-center">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
-            <h1 className="mt-4 text-xl font-bold text-slate-900">Thank you</h1>
-            <p className="mt-2 text-sm text-slate-500">Your evaluation has been submitted to the university. You can close this page.</p>
+            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-300" />
+            <h1 className="mt-4 text-xl font-bold text-white">Thank you</h1>
+            <p className="mt-2 text-sm text-muted">Your evaluation has been submitted to the university. You can close this page.</p>
           </Card>
         )}
 
         {info && !done && (
           <Card className="overflow-hidden">
-            <div className="border-b border-slate-100 bg-white p-6">
-              <p className="text-sm text-slate-500">Dear {info.supervisor.name},</p>
-              <h1 className="mt-1 text-xl font-bold text-slate-900">Internship evaluation for {info.student.name}</h1>
-              <p className="mt-1 text-sm text-slate-500">
+            <div className="border-b border-line/60 bg-ink-900 p-6">
+              <p className="text-sm text-muted">Dear {info.supervisor.name},</p>
+              <h1 className="mt-1 text-xl font-bold text-white">Internship evaluation for {info.student.name}</h1>
+              <p className="mt-1 text-sm text-muted">
                 {info.student.regNo} · {info.student.program}
               </p>
             </div>
-            <div className="grid gap-4 bg-slate-50/60 p-6 text-sm sm:grid-cols-2">
-              <p className="flex items-center gap-2 text-slate-700">
-                <Building2 className="h-4 w-4 text-slate-400" /> {info.internship.companyName} · {info.internship.jobTitle}
+            <div className="grid gap-4 bg-ink-850 p-6 text-sm sm:grid-cols-2">
+              <p className="flex items-center gap-2 text-slate-200">
+                <Building2 className="h-4 w-4 text-muted/70" /> {info.internship.companyName} · {info.internship.jobTitle}
               </p>
-              <p className="flex items-center gap-2 text-slate-700">
-                <Clock className="h-4 w-4 text-slate-400" /> {fmt(info.internship.startDate)} to {fmt(info.internship.endDate)}
+              <p className="flex items-center gap-2 text-slate-200">
+                <Clock className="h-4 w-4 text-muted/70" /> {fmt(info.internship.startDate)} to {fmt(info.internship.endDate)}
               </p>
               {info.finalReportAvailable && (
-                <a href={`/api/v1/site-eval/${token}/final-report`} className="flex items-center gap-2 font-medium text-brand-600 hover:text-brand-700">
+                <a href={`/api/v1/site-eval/${token}/final-report`} className="flex items-center gap-2 font-medium text-accent hover:text-accent-strong">
                   <Download className="h-4 w-4" /> Read the student's final report
                 </a>
               )}
-              <p className="text-slate-500">Link valid until {fmt(info.linkExpiresAt)}</p>
+              <p className="text-muted">Link valid until {fmt(info.linkExpiresAt)}</p>
             </div>
             <div className="space-y-4 p-6">
               <Alert tone={message.tone}>{message.text}</Alert>
@@ -130,8 +130,8 @@ export default function SiteEvaluationPage() {
                   </Button>
                 </div>
               ) : (
-                <div className="rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
-                  <p className="text-sm text-amber-900">
+                <div className="rounded-xl bg-amber-400/10 p-4 ring-1 ring-amber-400/40">
+                  <p className="text-sm text-amber-100">
                     Submit <strong>{form.marks}</strong> out of {info.maxMarks}? After submitting, the marks cannot be changed and this link stops working.
                   </p>
                   <div className="mt-3 flex gap-3">

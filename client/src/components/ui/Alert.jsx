@@ -1,8 +1,8 @@
 const TONES = {
-  error: 'bg-rose-50 text-rose-700 ring-rose-200',
-  success: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  info: 'bg-brand-50 text-brand-700 ring-brand-100',
-  warning: 'bg-amber-50 text-amber-800 ring-amber-200',
+  error: 'bg-rose-500/10 text-rose-200 ring-rose-400/40',
+  success: 'bg-emerald-500/10 text-emerald-200 ring-emerald-400/40',
+  info: 'bg-accent/10 text-accent-strong ring-accent/30',
+  warning: 'bg-amber-500/10 text-amber-200 ring-amber-400/40',
 };
 
 export default function Alert({ tone = 'info', children }) {

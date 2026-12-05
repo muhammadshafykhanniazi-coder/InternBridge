@@ -45,7 +45,7 @@ describe('AppShell menu', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(nav).toHaveTextContent('My documents');
     expect(nav).not.toHaveTextContent('Students');
-    expect(screen.getByText('Ali Raza')).toBeInTheDocument();
+    expect(screen.getByText(/Welcome : Ali Raza/)).toBeInTheDocument();
   });
 
   test('HOD menu has no Users or Deadlines', () => {

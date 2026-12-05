@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router';
 import App from './App.jsx';
 import { AuthProvider } from './auth/AuthContext.jsx';
 import './index.css';
+import { applyAccent, savedAccent } from './theme/accent.js';
+
+applyAccent(savedAccent()); // the colour picked last time
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

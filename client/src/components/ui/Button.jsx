@@ -1,14 +1,14 @@
 const VARIANTS = {
-  primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-600/20',
-  secondary: 'bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50',
-  ghost: 'text-slate-600 hover:bg-slate-100',
-  danger: 'bg-rose-600 text-white hover:bg-rose-700',
+  primary: 'bg-accent text-accent-ink hover:bg-accent-strong shadow-lg shadow-accent/20',
+  secondary: 'bg-ink-800 text-slate-100 ring-1 ring-inset ring-line hover:bg-ink-700',
+  ghost: 'text-muted hover:bg-ink-800 hover:text-white',
+  danger: 'bg-rose-500 text-white hover:bg-rose-400',
 };
 
 export default function Button({ variant = 'primary', loading = false, className = '', children, disabled, ...props }) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       disabled={disabled || loading}
       {...props}
     >

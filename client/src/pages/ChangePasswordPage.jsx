@@ -46,11 +46,11 @@ export default function ChangePasswordPage() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md p-8">
-        <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+        <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/15 text-accent">
           <KeyRound className="h-6 w-6" />
         </div>
-        <h1 className="text-xl font-bold text-slate-900">{user?.mustChangePassword ? 'Choose your own password' : 'Change password'}</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-xl font-bold text-white">{user?.mustChangePassword ? 'Choose your own password' : 'Change password'}</h1>
+        <p className="mt-1 text-sm text-muted">
           {user?.mustChangePassword
             ? 'You are using a temporary password. Pick a new one to continue.'
             : 'Other devices will be signed out after the change.'}
@@ -64,7 +64,7 @@ export default function ChangePasswordPage() {
               const ok = c.test(form.newPassword);
               const Icon = ok ? CheckCircle2 : Circle;
               return (
-                <li key={c.label} className={`flex items-center gap-1.5 ${ok ? 'text-emerald-600' : 'text-slate-500'}`}>
+                <li key={c.label} className={`flex items-center gap-1.5 ${ok ? 'text-emerald-300' : 'text-muted'}`}>
                   <Icon className="h-3.5 w-3.5" aria-hidden /> {c.label}
                 </li>
               );
@@ -81,7 +81,7 @@ export default function ChangePasswordPage() {
           <Button type="submit" className="w-full" loading={busy}>
             Save new password
           </Button>
-          <button type="button" onClick={logout} className="w-full text-center text-sm text-slate-500 hover:text-slate-700">
+          <button type="button" onClick={logout} className="w-full text-center text-sm text-muted hover:text-slate-200">
             Log out instead
           </button>
         </form>

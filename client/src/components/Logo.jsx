@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import { BRAND } from '../config/brand.js';
 
-// The university logo plus the portal name.
-// Put the logo file at client/public/logo.png. Until it is there, a simple placeholder mark is shown.
-export default function Logo({ light = false, compact = false }) {
-  const [src, setSrc] = useState('/logo.png');
+// The university logo (client/public/logo.jpg) plus the portal name.
+export default function Logo({ size = 'md', showText = true }) {
+  const [src, setSrc] = useState('/logo.jpg');
+  const box = size === 'lg' ? 'h-14 w-14' : size === 'sm' ? 'h-9 w-9' : 'h-11 w-11';
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-3">
       <img
         src={src}
-        alt={src === '/logo.png' ? `${BRAND.institution} logo` : ''}
+        alt={src === '/logo.jpg' ? `${BRAND.institution} logo` : ''}
         onError={() => setSrc('/favicon.svg')}
-        className="h-10 w-10 shrink-0 object-contain"
+        className={`${box} shrink-0 rounded-full bg-white object-contain p-0.5 ring-2 ring-white/20`}
       />
-      <div className="leading-tight">
-        <p className={`text-[11px] font-semibold uppercase tracking-wide ${light ? 'text-brand-100' : 'text-slate-500'}`}>{BRAND.institution}</p>
-        <p className={`${compact ? 'text-sm' : 'text-base'} font-bold ${light ? 'text-white' : 'text-slate-900'}`}>{BRAND.product}</p>
-      </div>
+      {showText && (
+        <div className="leading-tight">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white">{BRAND.institution}</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted">{BRAND.product}</p>
+        </div>
+      )}
     </div>
   );
 }

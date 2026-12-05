@@ -28,8 +28,8 @@ function useTotal(path, enabled) {
 function StatCard({ label, value, to }) {
   const body = (
     <Card className="p-5 transition hover:shadow-md">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{value === null ? '…' : value ?? '–'}</p>
+      <p className="text-sm text-muted">{label}</p>
+      <p className="mt-2 text-3xl font-bold tracking-tight text-white">{value === null ? '…' : value ?? '–'}</p>
     </Card>
   );
   return to ? <Link to={to}>{body}</Link> : body;
@@ -46,16 +46,16 @@ function StudentDeadlines() {
   if (!deadlines) return null;
   return (
     <Card className="p-6">
-      <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-        <CalendarClock className="h-5 w-5 text-brand-600" /> Upcoming deadlines
+      <h2 className="flex items-center gap-2 font-semibold text-white">
+        <CalendarClock className="h-5 w-5 text-accent" /> Upcoming deadlines
       </h2>
       {deadlines.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-500">No deadlines have been set yet.</p>
+        <p className="mt-3 text-sm text-muted">No deadlines have been set yet.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-slate-100">
+        <ul className="mt-4 divide-y divide-line/50">
           {deadlines.map((d) => (
             <li key={d.id} className="flex items-center justify-between py-3 text-sm">
-              <span className="text-slate-700">
+              <span className="text-slate-200">
                 {d.label}
                 {d.weekNo ? ` (week ${d.weekNo})` : ''}
               </span>
@@ -66,7 +66,7 @@ function StudentDeadlines() {
                     <Lock className="mr-1 h-3 w-3" /> View only
                   </Badge>
                 ) : (
-                  <span className="text-slate-500">{new Date(d.yourDueAt).toLocaleString()}</span>
+                  <span className="text-muted">{new Date(d.yourDueAt).toLocaleString()}</span>
                 )}
               </span>
             </li>
@@ -88,6 +88,7 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Dashboard"
         title={`Welcome back, ${user.name}`}
         subtitle={
           <span className="flex items-center gap-2">
@@ -116,13 +117,13 @@ export default function DashboardPage() {
           </div>
         )}
         <Card className={`p-6 ${isStudent ? '' : 'lg:col-span-3'}`}>
-          <h2 className="font-semibold text-slate-900">Your shortcuts</h2>
+          <h2 className="font-semibold text-white">Your shortcuts</h2>
           <div className={`mt-4 grid gap-3 ${isStudent ? '' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
             {shortcuts.map(({ path, label, icon: Icon }) => (
-              <Link key={path} to={path} className="group flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:bg-brand-50/50">
-                <Icon className="h-5 w-5 text-brand-600" />
+              <Link key={path} to={path} className="group flex items-center gap-3 rounded-xl border border-line p-3 text-sm font-medium text-slate-200 transition hover:border-accent/60 hover:bg-ink-800">
+                <Icon className="h-5 w-5 text-accent" />
                 <span className="flex-1">{label}</span>
-                <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />
+                <ArrowRight className="h-4 w-4 text-muted/70 transition group-hover:translate-x-0.5 group-hover:text-accent" />
               </Link>
             ))}
           </div>

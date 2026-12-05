@@ -108,12 +108,21 @@ npm run build     # checks that the app compiles for production
 | API on another port | You changed `PORT` in `server/.env` | Create `client/.env` with `VITE_API_PROXY=http://localhost:<port>` |
 | A menu item says "arrives in Step 8" | That screen is not built yet | Expected. The API behind it already works |
 
-## 7. Portal name and logo
+## 7. Look and feel
+
+The design follows the university's SIS portal style:
+- **Dark navy theme.** The colours are in `client/src/index.css` under `@theme` (`ink-*` for backgrounds, `line` for borders, `accent` for the highlight colour).
+- **Login:** a split screen. A big "Internship Portal" headline on the left, and on the right a navy sign-in panel with Student and Staff tabs, a Show/Hide password button and a Theme button.
+- **Logged-in pages:** a header card with the logo, a "Welcome : name / role" line and colour dots. Below it is a row of pill-shaped menu buttons with small coloured icons, ending with a red Logout pill.
+- **Colour dots:** pick the accent colour (periwinkle, teal, sky, rose, green, gold). The choice is saved in the browser (`client/src/theme/accent.js`).
+- **Pages:** start with a title card (a small uppercase label, the title, and a count chip), followed by dense dark tables.
+
+## 8. Portal name and logo
 
 - The name shown everywhere is **COMSATS University Islamabad Internship Portal**. It is set in one place: `client/src/config/brand.js`.
-- **Logo:** save the university logo as `client/public/logo.png` (a square PNG with a transparent background looks best). It then appears in the sidebar, on the login page and on the Site Supervisor page. Until the file exists, a simple placeholder mark is shown.
+- **Logo:** `client/public/logo.jpg`. It appears in the header, on the login page and on the Site Supervisor page. To change it, replace that file. If the file is missing, a simple placeholder mark is shown.
 
-## 8. Next
+## 9. Next
 
 Step 8: the real screens.
 - **Students:** the two dashboard panels (seeking vs interning), profile with a completeness bar, documents with deadlines and lock status, and opportunities.

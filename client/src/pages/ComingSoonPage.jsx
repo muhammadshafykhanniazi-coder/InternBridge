@@ -6,13 +6,13 @@ import PageHeader from '../components/PageHeader.jsx';
 export default function ComingSoonPage({ title, step }) {
   return (
     <>
-      <PageHeader title={title} />
+      <PageHeader eyebrow={`Step ${step}`} title={title} />
       <Card className="flex flex-col items-center px-6 py-16 text-center">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300">
           <Construction className="h-6 w-6" />
         </div>
-        <h2 className="font-semibold text-slate-900">This screen arrives in Step {step}</h2>
-        <p className="mt-1 max-w-md text-sm text-slate-500">The server side is ready. The page that uses it is built in the next steps.</p>
+        <h2 className="font-semibold text-white">This screen arrives in Step {step}</h2>
+        <p className="mt-1 max-w-md text-sm text-muted">The server side is ready. The page that uses it is built in the next steps.</p>
       </Card>
     </>
   );

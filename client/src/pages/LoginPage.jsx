@@ -1,18 +1,43 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { ShieldCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { errorMessage } from '../api/client.js';
+import { ACCENTS, applyAccent, savedAccent } from '../theme/accent.js';
 import Button from '../components/ui/Button.jsx';
 import Input from '../components/ui/Input.jsx';
 import Alert from '../components/ui/Alert.jsx';
 import Logo from '../components/Logo.jsx';
+import { BRAND } from '../config/brand.js';
+
+// The tabs only change the wording: everyone signs in the same way, and the server
+// decides the role from the account.
+const TABS = {
+  student: { label: 'Student', title: 'Sign in to Student Console', help: 'Use your university email and the password issued by the Internship Incharge.' },
+  staff: { label: 'Staff', title: 'Sign in to Staff Console', help: 'Faculty, committee, program incharge, HOD and internship office accounts.' },
+};
+
+function ThemeButton() {
+  const [accent, setAccent] = useState(savedAccent);
+  const next = () => {
+    const i = ACCENTS.findIndex((a) => a.id === accent);
+    const n = ACCENTS[(i + 1) % ACCENTS.length].id;
+    applyAccent(n);
+    setAccent(n);
+  };
+  return (
+    <button onClick={next} type="button" className="flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm font-semibold text-slate-100 hover:bg-ink-800">
+      <span className="h-3.5 w-3.5 rounded-full bg-accent ring-2 ring-white/60" /> Theme
+    </button>
+  );
+}
 
 export default function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [tab, setTab] = useState('student');
   const [form, setForm] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -34,43 +59,84 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-500 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <Logo light />
-        <div>
-          <h2 className="text-4xl font-bold leading-tight tracking-tight">Every internship, from first application to final marks.</h2>
-          <p className="mt-4 max-w-md text-brand-100">
-            Students, supervisors, the internship office and the department, working from one place. Each person sees only what their role allows.
-          </p>
+    <div className="grid min-h-screen bg-ink-950 lg:grid-cols-[1.15fr_1fr]">
+      {/* Left: big headline panel */}
+      <div className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-10">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#1b3a6b] via-[#14285a] to-ink-950" />
+        <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:48px_48px]" />
+        <div className="absolute -bottom-40 -left-24 h-[28rem] w-[28rem] rounded-full bg-accent/25 blur-3xl" />
+        <div className="relative">
+          <Logo size="lg" />
         </div>
-        <p className="flex items-center gap-2 text-sm text-brand-100">
-          <ShieldCheck className="h-4 w-4" /> Role-based access, audited changes
-        </p>
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
+        <div className="relative">
+          <h2 className="text-[5.5rem] font-extrabold leading-none tracking-tight text-white">Internship</h2>
+          <p className="mt-2 text-4xl font-medium text-slate-100">Portal</p>
+          <p className="mt-6 max-w-md text-lg text-slate-200">
+            Placements, documents, approvals and marks for students, supervisors and the internship office.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <span className="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold text-white">Role-based access</span>
+            <span className="rounded-full border border-gold/70 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold">Faculty + Site evaluations</span>
+          </div>
+        </div>
       </div>
 
-      <div className="flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-sm">
+      {/* Right: sign-in panel */}
+      <div className="relative flex items-center justify-center bg-ink-900 px-6 py-16">
+        <div className="absolute right-5 top-5">
+          <ThemeButton />
+        </div>
+        <div className="w-full max-w-md">
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sign in</h1>
-          <p className="mt-1 text-sm text-slate-500">Use your university email. Students get their first password from the Internship Incharge.</p>
+          <div role="tablist" aria-label="Account type" className="mb-8 grid grid-cols-2 border-b border-line">
+            {Object.entries(TABS).map(([key, t]) => (
+              <button
+                key={key}
+                role="tab"
+                type="button"
+                aria-selected={tab === key}
+                onClick={() => setTab(key)}
+                className={`-mb-px border-b-2 pb-3 text-sm font-semibold transition ${tab === key ? 'border-accent text-white' : 'border-transparent text-muted hover:text-slate-200'}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-white">{TABS[tab].title}</h1>
+          <p className="mt-2 text-sm text-muted">{TABS[tab].help}</p>
+
           <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
             <Alert tone="error">{error}</Alert>
-            <Input label="Email" type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <Input
+              label="Email"
+              type="email"
+              autoComplete="email"
+              required
+              hint="Your university email address."
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
             <Input
               label="Password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               required
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
+              trailing={
+                <button type="button" onClick={() => setShowPassword((s) => !s)} className="text-sm font-semibold text-accent hover:text-accent-strong">
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              }
             />
-            <Button type="submit" className="w-full" loading={busy}>
+            <Button type="submit" className="w-full py-3.5 text-base" loading={busy}>
               Sign in
             </Button>
+            <p className="text-sm text-muted">Forgot your password? Ask the Internship Incharge to reset it.</p>
           </form>
+          <p className="mt-10 text-xs text-muted/70">{BRAND.name}</p>
         </div>
       </div>
     </div>
