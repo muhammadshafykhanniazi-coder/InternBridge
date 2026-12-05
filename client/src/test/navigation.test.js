@@ -24,7 +24,8 @@ describe('menu built from permissions', () => {
   });
 
   test('every page that is not built yet says which step brings it', () => {
-    NAV_ITEMS.filter((i) => !['/', '/students', '/profile', '/documents', '/opportunities'].includes(i.path)).forEach((i) => expect(i.step).toBeGreaterThan(7));
+    // Only the Step 9 pages (analytics, audit log) are still to come.
+    expect(NAV_ITEMS.filter((i) => i.step).map((i) => i.path)).toEqual(['/analytics', '/audit']);
   });
 });
 

@@ -24,16 +24,16 @@ export const NAV_ITEMS = [
   // Student
   { path: '/profile', tone: 'bg-sky-500', label: 'My profile', icon: UserRound, permissions: ['profile:update_own'] },
   { path: '/documents', tone: 'bg-teal-500', label: 'My documents', icon: FileText, permissions: ['documents:upload_own'] },
-  { path: '/opportunities', tone: 'bg-amber-500', label: 'Opportunities', icon: Briefcase, permissions: ['opportunities:read'] },
+  { path: '/opportunities', tone: 'bg-amber-500', label: 'Opportunities', icon: Briefcase, permissions: ['opportunities:read', 'opportunities:manage'] },
 
   // Staff
   { path: '/students', tone: 'bg-teal-500', label: 'Students', icon: GraduationCap, permissions: ['profile:read'] },
-  { path: '/reviews', tone: 'bg-violet-500', label: 'Review queue', icon: ClipboardCheck, permissions: ['documents:review'], step: 8 },
-  { path: '/assignments', tone: 'bg-sky-500', label: 'Supervisor assignments', icon: UsersRound, permissions: ['assignments:manage', 'assignments:read'], step: 8 },
-  { path: '/marks', tone: 'bg-pink-500', label: 'Marks', icon: Award, permissions: ['marks:award_committee', 'marks:award_incharge', 'marks:award_faculty', 'marks:read'], step: 8 },
-  { path: '/deadlines', tone: 'bg-orange-500', label: 'Deadlines', icon: CalendarClock, permissions: ['deadlines:manage'], step: 8 },
-  { path: '/users', tone: 'bg-emerald-500', label: 'Users', icon: UserCog, permissions: ['users:manage'], step: 8 },
-  { path: '/marking-policy', tone: 'bg-cyan-600', label: 'Marking policy', icon: SlidersHorizontal, permissions: ['policy:manage'], step: 8 },
+  { path: '/reviews', tone: 'bg-violet-500', label: 'Review queue', icon: ClipboardCheck, permissions: ['documents:review'] },
+  { path: '/assignments', tone: 'bg-sky-500', label: 'Supervisor assignments', icon: UsersRound, permissions: ['assignments:manage', 'assignments:read'] },
+  { path: '/marks', tone: 'bg-pink-500', label: 'Marks', icon: Award, permissions: ['marks:award_committee', 'marks:award_incharge', 'marks:award_faculty', 'marks:read'] },
+  { path: '/deadlines', tone: 'bg-orange-500', label: 'Deadlines', icon: CalendarClock, permissions: ['deadlines:manage'] },
+  { path: '/users', tone: 'bg-emerald-500', label: 'Users', icon: UserCog, permissions: ['users:manage'] },
+  { path: '/marking-policy', tone: 'bg-cyan-600', label: 'Marking policy', icon: SlidersHorizontal, permissions: ['policy:manage'] },
   { path: '/analytics', tone: 'bg-fuchsia-500', label: 'Analytics', icon: BarChart3, permissions: ['analytics:read'], step: 9 },
   { path: '/audit', tone: 'bg-slate-500', label: 'Audit log', icon: ScrollText, permissions: ['audit:read'], step: 9 },
 ];
