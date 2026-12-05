@@ -114,3 +114,7 @@ Manual checks:
 - Staff (demo data only): `incharge@comsats.edu.pk`, `pi.bscs@comsats.edu.pk` and so on. Set by `STAFF_EMAIL_DOMAIN`. Staff emails are not domain-checked.
 - Demo students are now FA24-BCS-001, FA24-BSE-001, FA24-BAI-001 and so on.
 - To clear old demo accounts (for example the old `@university.edu.pk` ones): `npm run db:reset`, then `npm run seed:demo`. This deletes everything in the database, so use it only on your development database. It refuses to run when `NODE_ENV=production`.
+
+## Login cover photo
+
+The login page shows a campus photo from `client/public/campus.jpg` behind the "Islamabad / Internship Portal" headline, with a dark overlay so the text stays readable. The current photo was cut from a screenshot, so it is low resolution. To use a better one, save a wide JPG (about 1600 px or more) with the same name in `client/public/`. No code change is needed.
