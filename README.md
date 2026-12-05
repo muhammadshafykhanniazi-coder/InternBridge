@@ -17,7 +17,8 @@ University internship management system (MERN): seven roles, a 10-stage internsh
 | 5. Marking | Built, see [docs/step-05-marking.md](docs/step-05-marking.md) |
 | 6. Site Supervisor link | Built, see [docs/step-06-site-supervisor-link.md](docs/step-06-site-supervisor-link.md) |
 | 7. React frontend shell | Built, see [docs/step-07-frontend-shell.md](docs/step-07-frontend-shell.md) |
-| 8. Dashboards and screens | Next |
+| 8a. Student screens | Built, see [docs/step-08a-student-screens.md](docs/step-08a-student-screens.md) |
+| 8b. Staff screens | Next |
 
 ## Quick start
 

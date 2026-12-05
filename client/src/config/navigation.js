@@ -22,9 +22,9 @@ export const NAV_ITEMS = [
   { path: '/', tone: 'bg-indigo-500', label: 'Dashboard', icon: LayoutDashboard, permissions: [] },
 
   // Student
-  { path: '/profile', tone: 'bg-sky-500', label: 'My profile', icon: UserRound, permissions: ['profile:update_own'], step: 8 },
-  { path: '/documents', tone: 'bg-teal-500', label: 'My documents', icon: FileText, permissions: ['documents:upload_own'], step: 8 },
-  { path: '/opportunities', tone: 'bg-amber-500', label: 'Opportunities', icon: Briefcase, permissions: ['opportunities:read'], step: 8 },
+  { path: '/profile', tone: 'bg-sky-500', label: 'My profile', icon: UserRound, permissions: ['profile:update_own'] },
+  { path: '/documents', tone: 'bg-teal-500', label: 'My documents', icon: FileText, permissions: ['documents:upload_own'] },
+  { path: '/opportunities', tone: 'bg-amber-500', label: 'Opportunities', icon: Briefcase, permissions: ['opportunities:read'] },
 
   // Staff
   { path: '/students', tone: 'bg-teal-500', label: 'Students', icon: GraduationCap, permissions: ['profile:read'] },

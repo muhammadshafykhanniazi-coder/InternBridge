@@ -24,7 +24,7 @@ describe('menu built from permissions', () => {
   });
 
   test('every page that is not built yet says which step brings it', () => {
-    NAV_ITEMS.filter((i) => !['/', '/students'].includes(i.path)).forEach((i) => expect(i.step).toBeGreaterThan(7));
+    NAV_ITEMS.filter((i) => !['/', '/students', '/profile', '/documents', '/opportunities'].includes(i.path)).forEach((i) => expect(i.step).toBeGreaterThan(7));
   });
 });
 

@@ -32,6 +32,9 @@ const AUDIT_ACTIONS = Object.freeze({
   MARKS_RELEASED: 'marks.released',
   SITE_LINK_CREATED: 'sitelink.created',
   SITE_LINK_REVOKED: 'sitelink.revoked',
+  OPPORTUNITY_CREATED: 'opportunity.created',
+  OPPORTUNITY_UPDATED: 'opportunity.updated',
+  STUDENT_FILE_UPLOADED: 'student.file_uploaded',
 });
 
 // req is optional; when given, actor, role and IP come from it.

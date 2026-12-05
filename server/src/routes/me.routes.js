@@ -9,6 +9,21 @@ const deadlineService = require('../services/deadlineService');
 const ApiError = require('../utils/ApiError');
 const { StudentProfile, FacultyProfile } = require('../models');
 const { ROLES } = require('../constants/roles');
+const { profileCompleteness } = require('../utils/profileCompleteness');
+const { uploadSingleFile, filePath, removeFile } = require('../utils/storage');
+const { logAudit, AUDIT_ACTIONS } = require('../services/auditService');
+
+// What each kind of personal file may be.
+const OWN_FILES = {
+  cv: { field: 'cvFileKey', types: ['application/pdf'], message: 'Your CV must be a PDF.' },
+  photo: { field: 'photoFileKey', types: ['image/png', 'image/jpeg'], message: 'Your photo must be a PNG or JPG image.' },
+};
+
+function ownFileKind(req) {
+  const kind = OWN_FILES[req.params.kind];
+  if (!kind) throw ApiError.notFound('Unknown file type.');
+  return kind;
+}
 
 const router = express.Router();
 
@@ -36,12 +51,15 @@ router.get('/', authenticateAllowPasswordChange, anyAuthenticated, async (req, r
     },
     permissions: [...req.permissions].sort(),
     profile,
+    // Students only: drives the completeness bar on the dashboard and profile page.
+    completeness: user.roleCode === ROLES.STUDENT ? profileCompleteness(profile) : null,
   });
 });
 
 // A student updates their own personal details. Academic fields are refused by the validator.
 router.patch('/profile', authenticateUser, authorizePermission(P.PROFILE_UPDATE_OWN), validate({ body: ownProfileSchema }), async (req, res) => {
-  res.json({ profile: await studentService.updateOwnProfile(req.user._id, req.body, req) });
+  const profile = await studentService.updateOwnProfile(req.user._id, req.body, req);
+  res.json({ profile, completeness: profileCompleteness(profile) });
 });
 
 // A student's deadlines, with their personal date (extensions included) and whether it is locked.
@@ -49,6 +67,32 @@ router.get('/deadlines', authenticateUser, authorizePermission(P.DOCUMENTS_READ_
   const student = await StudentProfile.findOne({ user: req.user._id });
   if (!student) throw ApiError.notFound('Student profile not found.');
   res.json({ deadlines: await deadlineService.deadlinesForStudent(student) });
+});
+
+// A student uploads their CV (PDF) or photo (PNG/JPG) in the "file" field.
+// The old file is deleted once the new one is saved.
+router.post('/files/:kind', authenticateUser, authorizePermission(P.PROFILE_UPDATE_OWN), uploadSingleFile, async (req, res) => {
+  const kind = ownFileKind(req);
+  if (!req.file) throw ApiError.badRequest('Choose a file to upload.');
+  if (!kind.types.includes(req.file.mimetype)) throw ApiError.badRequest(kind.message);
+  const profile = await StudentProfile.findOne({ user: req.user._id });
+  if (!profile) throw ApiError.notFound('Student profile not found.');
+  const old = profile[kind.field];
+  profile[kind.field] = req.file.filename;
+  await profile.save();
+  await removeFile(old);
+  await logAudit({ req, action: AUDIT_ACTIONS.STUDENT_FILE_UPLOADED, entityType: 'StudentProfile', entityId: profile._id, after: { kind: req.params.kind, name: req.file.originalname } });
+  res.status(201).json({ profile, completeness: profileCompleteness(profile) });
+});
+
+// A student downloads their own CV or photo.
+router.get('/files/:kind', authenticateUser, authorizePermission(P.PROFILE_UPDATE_OWN), async (req, res) => {
+  const kind = ownFileKind(req);
+  const profile = await StudentProfile.findOne({ user: req.user._id });
+  if (!profile || !profile[kind.field]) throw ApiError.notFound('Nothing uploaded yet.');
+  await new Promise((resolve, reject) => {
+    res.sendFile(filePath(profile[kind.field]), (err) => (err ? reject(ApiError.notFound('File not found.')) : resolve()));
+  });
 });
 
 module.exports = router;

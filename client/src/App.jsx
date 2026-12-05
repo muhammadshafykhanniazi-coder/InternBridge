@@ -6,6 +6,9 @@ import LoginPage from './pages/LoginPage.jsx';
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import StudentsPage from './pages/StudentsPage.jsx';
+import ProfilePage from './pages/student/ProfilePage.jsx';
+import DocumentsPage from './pages/student/DocumentsPage.jsx';
+import OpportunitiesPage from './pages/student/OpportunitiesPage.jsx';
 import ComingSoonPage from './pages/ComingSoonPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import SiteEvaluationPage from './pages/site/SiteEvaluationPage.jsx';
@@ -14,6 +17,9 @@ import SiteEvaluationPage from './pages/site/SiteEvaluationPage.jsx';
 const PAGES = {
   '/': DashboardPage,
   '/students': StudentsPage,
+  '/profile': ProfilePage,
+  '/documents': DocumentsPage,
+  '/opportunities': OpportunitiesPage,
 };
 
 export default function App() {
