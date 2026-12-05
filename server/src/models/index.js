@@ -7,4 +7,6 @@ module.exports = {
   StudentProfile: require('./StudentProfile'),
   FacultyProfile: require('./FacultyProfile'),
   AuditLog: require('./AuditLog'),
+  Committee: require('./Committee'),
+  SupervisorAssignment: require('./SupervisorAssignment'),
 };

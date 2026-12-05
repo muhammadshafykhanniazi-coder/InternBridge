@@ -6,5 +6,8 @@ router.use('/auth', require('./auth.routes'));
 router.use('/me', require('./me.routes'));
 router.use('/users', require('./users.routes'));
 router.use('/academics', require('./academics.routes'));
+router.use('/students', require('./students.routes'));
+router.use('/faculty', require('./faculty.routes'));
+router.use('/committees', require('./committees.routes'));
 
 module.exports = router;

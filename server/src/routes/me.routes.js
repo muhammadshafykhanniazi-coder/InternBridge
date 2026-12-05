@@ -1,6 +1,10 @@
 const express = require('express');
-const { authenticateAllowPasswordChange } = require('../middleware/authenticateUser');
-const { anyAuthenticated } = require('../middleware/authorize');
+const { authenticateAllowPasswordChange, authenticateUser } = require('../middleware/authenticateUser');
+const { anyAuthenticated, authorizePermission } = require('../middleware/authorize');
+const validate = require('../middleware/validate');
+const { P } = require('../constants/permissions');
+const { ownProfileSchema } = require('../validators/student.validators');
+const studentService = require('../services/studentService');
 const { StudentProfile, FacultyProfile } = require('../models');
 const { ROLES } = require('../constants/roles');
 
@@ -31,6 +35,11 @@ router.get('/', authenticateAllowPasswordChange, anyAuthenticated, async (req, r
     permissions: [...req.permissions].sort(),
     profile,
   });
+});
+
+// A student updates their own personal details. Academic fields are refused by the validator.
+router.patch('/profile', authenticateUser, authorizePermission(P.PROFILE_UPDATE_OWN), validate({ body: ownProfileSchema }), async (req, res) => {
+  res.json({ profile: await studentService.updateOwnProfile(req.user._id, req.body, req) });
 });
 
 module.exports = router;

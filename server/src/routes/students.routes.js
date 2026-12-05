@@ -1,0 +1,48 @@
+const express = require('express');
+const { authenticateUser } = require('../middleware/authenticateUser');
+const { authorizePermission } = require('../middleware/authorize');
+const { attachScope, loadStudentInScope } = require('../middleware/scope');
+const validate = require('../middleware/validate');
+const { P } = require('../constants/permissions');
+const v = require('../validators/student.validators');
+const studentService = require('../services/studentService');
+
+const router = express.Router();
+router.use(authenticateUser);
+
+// One list for every role. The scope filter decides what each role gets:
+// a student gets one row (themself), a Program Incharge their program, an HOD their department...
+router.get(
+  '/',
+  authorizePermission(P.PROFILE_READ, P.PROFILE_READ_OWN),
+  validate({ query: v.listStudentsQuery }),
+  attachScope,
+  async (req, res) => {
+    res.json(await studentService.listStudents(req.scope.studentFilter, req.valid.query));
+  }
+);
+
+router.get(
+  '/:studentId',
+  authorizePermission(P.PROFILE_READ, P.PROFILE_READ_OWN),
+  validate({ params: v.studentParams }),
+  attachScope,
+  loadStudentInScope(),
+  async (req, res) => {
+    res.json({ student: await studentService.getStudentDetail(req.student) });
+  }
+);
+
+// Registration number, program, semester and section: staff only (Internship Incharge).
+router.patch(
+  '/:studentId/academic',
+  authorizePermission(P.PROFILE_UPDATE_ACADEMIC),
+  validate({ params: v.studentParams, body: v.academicUpdateSchema }),
+  attachScope,
+  loadStudentInScope(),
+  async (req, res) => {
+    res.json({ student: await studentService.updateAcademic(req.student, req.body, req) });
+  }
+);
+
+module.exports = router;
