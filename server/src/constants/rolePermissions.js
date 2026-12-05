@@ -1,0 +1,102 @@
+// The role-permission matrix from the design proposal (section 2).
+// The seed script copies this into the database. Anything not listed is denied.
+const { ROLES } = require('./roles');
+const { P } = require('./permissions');
+
+const ROLE_PERMISSIONS = Object.freeze({
+  [ROLES.STUDENT]: [
+    P.PROFILE_READ_OWN,
+    P.PROFILE_UPDATE_OWN,
+    P.INTERNSHIP_READ_OWN,
+    P.INTERNSHIP_WRITE_OWN,
+    P.DOCUMENTS_UPLOAD_OWN,
+    P.DOCUMENTS_READ_OWN,
+    P.MARKS_READ_OWN,
+    P.OPPORTUNITIES_READ,
+  ],
+
+  [ROLES.COMMITTEE]: [
+    P.PROFILE_READ,
+    P.INTERNSHIP_READ,
+    P.DOCUMENTS_READ,
+    P.DOCUMENTS_REVIEW,
+    P.MARKS_READ,
+    P.MARKS_AWARD_COMMITTEE,
+    P.POLICY_READ,
+    P.REPORTS_READ,
+    P.REPORTS_EXPORT,
+  ],
+
+  [ROLES.INTERNSHIP_INCHARGE]: [
+    P.PROFILE_READ,
+    P.PROFILE_UPDATE_ACADEMIC,
+    P.INTERNSHIP_READ,
+    P.INTERNSHIP_VERIFY_COMPLETION,
+    P.DOCUMENTS_READ,
+    P.DOCUMENTS_REVIEW,
+    P.ASSIGNMENTS_READ,
+    P.MARKS_READ,
+    P.MARKS_AWARD_INCHARGE,
+    P.MARKS_CORRECT,
+    P.MARKS_RELEASE,
+    P.SITELINKS_MANAGE,
+    P.ORGANIZATIONS_READ,
+    P.ORGANIZATIONS_MANAGE,
+    P.OPPORTUNITIES_READ,
+    P.OPPORTUNITIES_MANAGE,
+    P.DEADLINES_MANAGE,
+    P.POLICY_READ,
+    P.POLICY_MANAGE,
+    P.WORKFLOW_MANAGE,
+    P.USERS_MANAGE,
+    P.ACADEMICS_READ,
+    P.ACADEMICS_MANAGE,
+    P.REPORTS_READ,
+    P.REPORTS_EXPORT,
+    P.ANALYTICS_READ,
+    P.AUDIT_READ,
+  ],
+
+  [ROLES.PROGRAM_INCHARGE]: [
+    P.PROFILE_READ,
+    P.INTERNSHIP_READ,
+    P.DOCUMENTS_READ,
+    P.ASSIGNMENTS_READ,
+    P.ASSIGNMENTS_MANAGE,
+    P.MARKS_READ,
+    P.ACADEMICS_READ,
+    P.REPORTS_READ,
+    P.REPORTS_EXPORT,
+    P.ANALYTICS_READ,
+  ],
+
+  // Read only, by construction: a unit test fails if a write permission appears here.
+  [ROLES.HOD]: [
+    P.PROFILE_READ,
+    P.INTERNSHIP_READ,
+    P.DOCUMENTS_READ,
+    P.ASSIGNMENTS_READ,
+    P.MARKS_READ,
+    P.POLICY_READ,
+    P.ACADEMICS_READ,
+    P.REPORTS_READ,
+    P.REPORTS_EXPORT,
+    P.ANALYTICS_READ,
+    P.AUDIT_READ,
+  ],
+
+  [ROLES.FACULTY_SUPERVISOR]: [
+    P.PROFILE_READ,
+    P.INTERNSHIP_READ,
+    P.DOCUMENTS_READ,
+    P.DOCUMENTS_REVIEW,
+    P.MARKS_READ,
+    P.MARKS_AWARD_FACULTY,
+    P.SITELINKS_MANAGE,
+  ],
+
+  // The Site Supervisor has no account. Its few actions are guarded by the link token (Step 6).
+  [ROLES.SITE_SUPERVISOR]: [],
+});
+
+module.exports = { ROLE_PERMISSIONS };
