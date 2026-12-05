@@ -8,6 +8,7 @@ const { Role, User, Department, Program, StudentProfile, FacultyProfile, Committ
 const { ROLES } = require('../constants/roles');
 const { hashPassword } = require('../utils/password');
 const { seedPermissionsAndRoles, seedDemoAcademics } = require('./seedCore');
+const { seedDemoActivity } = require('./demoActivity');
 
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'Demo@12345';
 const DOMAIN = env.studentEmailDomains[0] || 'university.edu.pk';
@@ -73,6 +74,10 @@ async function seedDemoData() {
     { name: 'Hina Tariq', local: 'fa22-bcs-002', regNo: 'FA22-BCS-002', program: bscs, section: 'A' },
     { name: 'Bilal Ahmed', local: 'fa22-bcs-003', regNo: 'FA22-BCS-003', program: bscs, section: 'B' },
     { name: 'Zara Noor', local: 'fa22-bse-001', regNo: 'FA22-BSE-001', program: bsse, section: 'A' },
+    { name: 'Usama Khalid', local: 'fa22-bcs-004', regNo: 'FA22-BCS-004', program: bscs, section: 'B' },
+    { name: 'Maryam Iqbal', local: 'fa22-bcs-005', regNo: 'FA22-BCS-005', program: bscs, section: 'B' },
+    { name: 'Hamza Rauf', local: 'fa22-bse-002', regNo: 'FA22-BSE-002', program: bsse, section: 'A' },
+    { name: 'Ayesha Siddiqui', local: 'fa22-bse-003', regNo: 'FA22-BSE-003', program: bsse, section: 'A' },
   ];
   const students = [];
   for (const s of studentRows) {
@@ -92,11 +97,17 @@ async function seedDemoData() {
     { upsert: true }
   );
 
-  // Faculty 1 supervises the first two BSCS students. The third is left unassigned on purpose.
-  for (const profile of students.slice(0, 2)) {
-    const has = await SupervisorAssignment.exists({ student: profile._id, isActive: true, type: 'primary' });
-    if (!has) await SupervisorAssignment.create({ student: profile._id, faculty: staff.faculty1.user._id, assignedBy: staff.programIncharge.user._id, reason: 'Demo data' });
-  }
+  // Supervisors, documents, reviews and marks for most students (see demoActivity.js).
+  // FA22-BCS-003 and FA22-BSE-001 stay without a supervisor on purpose.
+  await seedDemoActivity(students, {
+    faculty1: staff.faculty1.user,
+    faculty2: staff.faculty2.user,
+    faculty3: staff.faculty3.user,
+    incharge: staff.incharge.user,
+    committee: staff.committee.user,
+    programIncharge: staff.programIncharge.user,
+    programInchargeSe: staff.programInchargeSe.user,
+  });
 
   // Two sample posts on the opportunities board (example.com links, no real companies).
   const samples = [

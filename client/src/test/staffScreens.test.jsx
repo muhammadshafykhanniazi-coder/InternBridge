@@ -86,7 +86,7 @@ describe('Review queue', () => {
     mockGet({ '/submissions': { items: [item], total: 1 } });
     const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} });
     renderWithAuth(<ReviewQueuePage />, { auth: staff('faculty_supervisor', ['documents:review']) });
-    await userEvent.click(await screen.findByText('Ali Raza'));
+    await userEvent.click(await screen.findByRole('button', { name: /Review/ }));
     expect(screen.getByText('Acme')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Request changes/ }));
     expect(screen.getByRole('alert')).toHaveTextContent('Write a short comment');

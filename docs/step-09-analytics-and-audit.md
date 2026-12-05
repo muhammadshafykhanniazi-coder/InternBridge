@@ -46,6 +46,23 @@ There is **no** route that edits or deletes audit entries, and the model itself 
 
 The charts library (Recharts) is large, so the Analytics page is **lazy-loaded**: its code is only downloaded when someone opens the page (`React.lazy` in `App.jsx`).
 
+## Demo data now has activity
+
+`npm run seed:demo` now also creates 4 more students and gives most of them a story, so the charts, queues and marks screens have something to show:
+
+| Student | Supervisor | What is already there |
+|---|---|---|
+| FA22-BCS-001 Ali Raza | faculty1 | Interning. Intake and proposal approved, weeks 1-2 approved, **week 3 waiting for faculty1**. Marks complete and released. |
+| FA22-BCS-002 Hina Tariq | faculty1 | Interning. Proposal sent back with a comment, **week 1 waiting for faculty1**. |
+| FA22-BCS-003 Bilal Ahmed | none | Nothing. **Use this student for the walk-through** (assign, submit, approve). |
+| FA22-BCS-004 Usama Khalid | faculty2 | Interning. Marks complete, **ready to release** (Incharge → Marks). |
+| FA22-BCS-005 Maryam Iqbal | faculty2 | Intake approved by faculty2, **waiting in the Incharge / Committee queue**. |
+| FA22-BSE-001 Zara Noor | none | Draft intake (cannot submit until a supervisor is assigned). |
+| FA22-BSE-002 Hamza Rauf | faculty3 | Interning. Marks complete and released. |
+| FA22-BSE-003 Ayesha Siddiqui | faculty3 | **Intake waiting for faculty3**. |
+
+A student who already has documents or marks is never changed by running the seed again. Because demo marks exist, the marking policy shows as Locked.
+
 ## Install and run
 
 Recharts is a new client package, so install once:
