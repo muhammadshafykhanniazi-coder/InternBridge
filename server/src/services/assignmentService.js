@@ -1,6 +1,8 @@
 // Supervisor assignments: which Faculty Supervisor looks after which student.
 //
 // Rules:
+// - A student gets a supervisor only after the Internship Incharge has approved their
+//   internship registration (intake) form.
 // - Both the students and the faculty member must be inside the caller's scope
 //   (a Program Incharge can only use their own program's students and faculty).
 // - A student has at most one active PRIMARY supervisor, and may also have co-supervisors.
@@ -8,7 +10,7 @@
 //   effectiveTo, so the full history stays visible.
 // - Every change is written to the audit log.
 const ApiError = require('../utils/ApiError');
-const { SupervisorAssignment, StudentProfile, FacultyProfile, User } = require('../models');
+const { SupervisorAssignment, StudentProfile, FacultyProfile, User, Submission } = require('../models');
 const { ROLES } = require('../constants/roles');
 const { withinScope } = require('./scopeService');
 const { logAudit, AUDIT_ACTIONS } = require('./auditService');
@@ -41,10 +43,27 @@ async function loadSupervisorInScope(scope, facultyId) {
 
 const regNosOf = (students, ids) => students.filter((s) => ids.has(String(s._id))).map((s) => s.regNo);
 
+// Students whose internship registration (intake) form is approved.
+const approvedIntakeStudents = (studentIds) =>
+  Submission.find({ docType: 'intake', status: 'approved', ...(studentIds ? { student: { $in: studentIds } } : {}) }).distinct('student');
+
+async function assertIntakesApproved(students) {
+  const approved = new Set((await approvedIntakeStudents(students.map((s) => s._id))).map(String));
+  const waiting = new Set(students.filter((s) => !approved.has(String(s._id))).map((s) => String(s._id)));
+  if (waiting.size) {
+    throw new ApiError(
+      409,
+      'INTAKE_NOT_APPROVED',
+      `These students' internship registration is not approved by the Internship Incharge yet: ${regNosOf(students, waiting).join(', ')}.`
+    );
+  }
+}
+
 // POST /assignments: assign one or many students to one supervisor.
 async function createAssignments(scope, data, req) {
   const students = await loadStudentsInScope(scope, data.studentIds);
   const faculty = await loadSupervisorInScope(scope, data.facultyId);
+  await assertIntakesApproved(students);
   const studentIds = students.map((s) => s._id);
 
   const active = await SupervisorAssignment.find({ student: { $in: studentIds }, isActive: true });
@@ -200,10 +219,12 @@ async function historyForStudent(student) {
   return SupervisorAssignment.find({ student: student._id }).sort({ effectiveFrom: -1, createdAt: -1 }).populate(POPULATE);
 }
 
-// GET /assignments/unassigned: students in scope with no active primary supervisor.
+// GET /assignments/unassigned: students in scope whose registration is approved
+// but who have no active primary supervisor yet (the "ready for a supervisor" list).
 async function listUnassigned(scope, q) {
   const assigned = await SupervisorAssignment.find({ isActive: true, type: 'primary' }).distinct('student');
-  const filter = { _id: { $nin: assigned } };
+  const approved = await approvedIntakeStudents();
+  const filter = { _id: { $nin: assigned, $in: approved } };
   if (q.program) filter.program = q.program;
   if (q.semester) filter.semester = q.semester;
   const finalFilter = withinScope(scope.studentFilter, filter);

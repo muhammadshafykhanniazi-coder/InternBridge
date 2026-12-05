@@ -65,7 +65,7 @@ function SeekingPanel({ active, completeness, opportunities, intake }) {
           </Link>
         </li>
         <li className="flex items-center justify-between gap-3 rounded-xl border border-line/60 px-3 py-2">
-          <span className="text-slate-200">3. Got an offer? Fill in the intake form</span>
+          <span className="text-slate-200">3. Got an offer? Register it (registration form)</span>
           <Badge tone={intakeStatus.tone}>{intakeStatus.label}</Badge>
         </li>
       </ol>
@@ -104,7 +104,7 @@ function InterningPanel({ active, intake, submissions, deadlines }) {
   const docsDone = DOCUMENTS.filter((d) => approvedTypes.has(d.type)).length;
   const upcoming = (deadlines ?? []).filter((d) => !d.locked).slice(0, 3);
   return (
-    <Panel active={active} icon={Briefcase} eyebrow="Panel 2" title="Doing an internship" inactiveNote="Opens after intake approval">
+    <Panel active={active} icon={Briefcase} eyebrow="Panel 2" title="Doing an internship" inactiveNote="Opens when the Internship Incharge approves your registration">
       {form ? (
         <div className="flex items-center gap-3 rounded-xl bg-ink-800 px-4 py-3">
           <Building2 className="h-5 w-5 text-accent" />
@@ -118,7 +118,7 @@ function InterningPanel({ active, intake, submissions, deadlines }) {
           </div>
         </div>
       ) : (
-        <p className="text-sm text-muted">Your company details appear here once the intake form is approved by your Faculty Supervisor and the internship office.</p>
+        <p className="text-sm text-muted">Your company details appear here once the Internship Incharge approves your registration form.</p>
       )}
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-line/60 p-3">

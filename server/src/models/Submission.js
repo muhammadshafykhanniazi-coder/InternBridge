@@ -14,7 +14,7 @@ const fileSchema = new mongoose.Schema(
 
 const reviewSchema = new mongoose.Schema(
   {
-    stage: { type: String, enum: ['faculty', 'office'], required: true },
+    stage: { type: String, enum: ['faculty', 'office', 'incharge'], required: true },
     reviewer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     role: { type: String, required: true },
     decision: { type: String, enum: ['approve', 'request_changes', 'reject'], required: true },
@@ -48,7 +48,7 @@ const submissionSchema = new mongoose.Schema(
 submissionSchema.index({ student: 1, docType: 1, weekNo: 1 }, { unique: true });
 submissionSchema.index({ status: 1, docType: 1, currentStage: 1 });
 
-// Which stage is waiting for a decision right now: 'faculty', 'office' or null.
+// Which stage is waiting for a decision right now: 'faculty', 'office', 'incharge' or null.
 submissionSchema.virtual('awaiting').get(function awaiting() {
   if (this.status !== 'submitted') return null;
   return DOC_RULES[this.docType]?.chain[this.currentStage] ?? null;

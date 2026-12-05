@@ -61,6 +61,7 @@ export function ReviewPanel({ submission, onDone }) {
         <h2 className="text-lg font-bold text-white">{student?.user?.name}</h2>
         <p className="text-sm text-muted">{docLabel(submission)}</p>
         {submission.awaiting === 'office' && <Badge tone="brand">Approved by the Faculty Supervisor, now with the office</Badge>}
+        {submission.awaiting === 'incharge' && <Badge tone="brand">Internship registration: after you approve, assign a Faculty Supervisor</Badge>}
       </div>
 
       {submission.form && (
@@ -147,7 +148,7 @@ export default function ReviewQueuePage() {
             <DataTable
               columns={columns}
               rows={items}
-              empty="Nothing is waiting for you. A student's document comes here only after they press Submit for review; intake forms and agreements reach the office after the Faculty Supervisor approves them."
+              empty="Nothing is waiting for you. A student's document comes here only after they press Submit for review; registration forms come straight to the Internship Incharge, and agreements reach the office after the Faculty Supervisor approves them."
               onRowClick={(s) => setSelectedId(s._id)}
               selectedKey={selectedId}
             />

@@ -7,9 +7,18 @@ const { filePath } = require('../../src/utils/storage');
 const v = require('../../src/validators/submission.validators');
 
 describe('approval chains', () => {
-  test('the intake form goes Faculty first, then the office', () => {
-    expect(DOC_RULES.intake.chain).toEqual(['faculty', 'office']);
+  test('the intake (registration) form goes to the Internship Incharge only; the agreement goes Faculty, then the office', () => {
+    expect(DOC_RULES.intake.chain).toEqual(['incharge']);
+    expect(STAGE_REVIEWERS.incharge).toEqual([ROLES.INTERNSHIP_INCHARGE]);
+    expect(DOC_RULES.intake.allowsFile).toBe(true);
+    expect(DOC_RULES.agreement.chain).toEqual(['faculty', 'office']);
     expect(STAGE_REVIEWERS.office).toEqual(expect.arrayContaining([ROLES.INTERNSHIP_INCHARGE, ROLES.COMMITTEE]));
+  });
+
+  test('the Submission model accepts a review at every stage', () => {
+    const { Submission } = require('../../src/models');
+    const allowed = Submission.schema.path('reviews').schema.path('stage').enumValues;
+    for (const stage of Object.keys(STAGE_REVIEWERS)) expect(allowed).toContain(stage);
   });
 
   test('every stage in every chain has reviewers', () => {
@@ -19,11 +28,14 @@ describe('approval chains', () => {
   });
 
   test('stagesForRole', () => {
-    expect(stagesForRole(ROLES.COMMITTEE)).toEqual([
-      { docType: 'intake', currentStage: 1 },
+    expect(stagesForRole(ROLES.COMMITTEE)).toEqual([{ docType: 'agreement', currentStage: 1 }]);
+    expect(stagesForRole(ROLES.INTERNSHIP_INCHARGE)).toEqual([
+      { docType: 'intake', currentStage: 0 },
       { docType: 'agreement', currentStage: 1 },
     ]);
-    expect(stagesForRole(ROLES.FACULTY_SUPERVISOR)).toHaveLength(Object.keys(DOC_RULES).length);
+    // Faculty decide every document except the intake form.
+    expect(stagesForRole(ROLES.FACULTY_SUPERVISOR)).toHaveLength(Object.keys(DOC_RULES).length - 1);
+    expect(stagesForRole(ROLES.FACULTY_SUPERVISOR).map((p) => p.docType)).not.toContain('intake');
     expect(stagesForRole(ROLES.HOD)).toEqual([]);
     expect(stagesForRole(ROLES.STUDENT)).toEqual([]);
   });

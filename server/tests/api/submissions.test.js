@@ -64,63 +64,62 @@ beforeEach(async () => {
   }
 });
 
-describe('Intake form: Faculty first, then Incharge or Committee', () => {
-  test('full approval chain, and the student becomes "interning"', async () => {
-    const draft = await startIntake();
+describe('Intake (registration) form: straight to the Internship Incharge', () => {
+  test('a student without a supervisor submits; only the Incharge decides; the student becomes "interning"', async () => {
+    const draft = await startIntake('student2'); // cs2 has no supervisor in scopeWorld
     expect(draft.status).toBe('draft');
 
-    const sent = await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
+    const sent = await as('student2').post(`/api/v1/submissions/${draft._id}/submit`);
     expect(sent.status).toBe(200);
-    expect(sent.body.submission.awaiting).toBe('faculty');
+    expect(sent.body.submission.awaiting).toBe('incharge');
 
-    // The office cannot jump ahead of the Faculty Supervisor.
-    const early = await as('committee').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
-    expect(early.status).toBe(403);
-    expect(early.body.error.code).toBe('NOT_YOUR_STAGE');
+    // The committee and faculty do not decide registrations.
+    const committee = await as('committee').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
+    expect(committee.status).toBe(403);
+    expect(committee.body.error.code).toBe('NOT_YOUR_STAGE');
+    expect(committee.body.error.message).toMatch(/Internship Incharge/);
 
-    const fac = await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
-    expect(fac.status).toBe(200);
-    expect(fac.body.submission.status).toBe('submitted');
-    expect(fac.body.submission.awaiting).toBe('office');
+    const ok = await as('incharge').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.submission.status).toBe('approved');
+    expect(ok.body.submission.reviews.map((r) => r.stage)).toEqual(['incharge']);
 
-    // Faculty cannot approve the office stage too.
-    expect((await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' })).status).toBe(403);
-
-    const office = await as('committee').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
-    expect(office.status).toBe(200);
-    expect(office.body.submission.status).toBe('approved');
-    expect(office.body.submission.reviews.map((r) => r.stage)).toEqual(['faculty', 'office']);
-
-    expect((await StudentProfile.findById(w.csStudent1._id)).internshipStatus).toBe('interning');
-    expect(await AuditLog.countDocuments({ action: 'submission.reviewed' })).toBe(2);
+    expect((await StudentProfile.findById(w.csStudent2._id)).internshipStatus).toBe('interning');
+    expect(await AuditLog.countDocuments({ action: 'submission.reviewed' })).toBe(1);
   });
 
-  test('the Internship Incharge can also decide the office stage', async () => {
-    const draft = await startIntake();
+  test("the student's own supervisor cannot approve the registration either", async () => {
+    const draft = await startIntake(); // csStudent1 is assigned to faculty
     await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
-    await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
-    const res = await as('incharge').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
-    expect(res.body.submission.status).toBe('approved');
+    const res = await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
+    expect(res.status).toBe(403);
+    expect((await as('faculty').get('/api/v1/submissions?awaiting=me')).body.total).toBe(0);
   });
 
-  test('an unassigned faculty member gets 404', async () => {
-    const draft = await startIntake();
-    await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
-    expect((await as('eeFaculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' })).status).toBe(404);
+  test('the signed registration form can be attached (optional)', async () => {
+    const res = await request(app)
+      .post('/api/v1/submissions')
+      .set(auth('student2'))
+      .field('docType', 'intake')
+      .field('form', JSON.stringify(INTAKE))
+      .attach('file', PDF, { filename: 'registration.pdf', contentType: 'application/pdf' });
+    expect(res.status).toBe(201);
+    expect(res.body.submission.file.originalName).toBe('registration.pdf');
+    expect((await as('student2').post(`/api/v1/submissions/${res.body.submission._id}/submit`)).status).toBe(200);
   });
 
-  test('request changes needs a comment, sends it back, and resubmitting restarts at Faculty', async () => {
+  test('request changes needs a comment, sends it back, and resubmitting goes to the Incharge again', async () => {
     const draft = await startIntake();
     await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
-    expect((await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'request_changes' })).status).toBe(400);
+    expect((await as('incharge').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'request_changes' })).status).toBe(400);
 
-    const back = await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'request_changes', comment: 'Add the site supervisor phone.' });
+    const back = await as('incharge').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'request_changes', comment: 'Add the site supervisor phone.' });
     expect(back.body.submission.status).toBe('changes_requested');
 
     const fixed = await as('student').patch(`/api/v1/submissions/${draft._id}`, { form: { ...INTAKE, siteSupervisorPhone: '+92 300 1234567' } });
     expect(fixed.status).toBe(200);
     const again = await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
-    expect(again.body.submission.awaiting).toBe('faculty');
+    expect(again.body.submission.awaiting).toBe('incharge');
   });
 
   test('a submitted document cannot be edited (409)', async () => {
@@ -133,6 +132,57 @@ describe('Intake form: Faculty first, then Incharge or Committee', () => {
     const res = await as('student').post('/api/v1/submissions', { docType: 'intake', form: { ...INTAKE, endDate: '2026-01-01' } });
     expect(res.status).toBe(400);
     expect(res.body.error.details[0].field).toBe('form.endDate');
+  });
+});
+
+describe('Agreement: Faculty first, then Incharge or Committee', () => {
+  const uploadAgreement = () =>
+    request(app).post('/api/v1/submissions').set(auth('student')).field('docType', 'agreement').attach('file', PDF, { filename: 'agreement.pdf', contentType: 'application/pdf' });
+
+  test('full approval chain', async () => {
+    const draft = (await uploadAgreement()).body.submission;
+    const sent = await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
+    expect(sent.status).toBe(200);
+    expect(sent.body.submission.awaiting).toBe('faculty');
+
+    // The office cannot jump ahead of the Faculty Supervisor.
+    const early = await as('committee').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
+    expect(early.status).toBe(403);
+    expect(early.body.error.code).toBe('NOT_YOUR_STAGE');
+
+    const fac = await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
+    expect(fac.body.submission.awaiting).toBe('office');
+    // Faculty cannot approve the office stage too.
+    expect((await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' })).status).toBe(403);
+
+    const office = await as('committee').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
+    expect(office.body.submission.status).toBe('approved');
+    expect(office.body.submission.reviews.map((r) => r.stage)).toEqual(['faculty', 'office']);
+  });
+
+  test('the Internship Incharge can also decide the office stage', async () => {
+    const draft = (await uploadAgreement()).body.submission;
+    await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
+    await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
+    const res = await as('incharge').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
+    expect(res.body.submission.status).toBe('approved');
+  });
+
+  test('an unassigned faculty member gets 404', async () => {
+    const draft = (await uploadAgreement()).body.submission;
+    await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
+    expect((await as('eeFaculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' })).status).toBe(404);
+  });
+
+  test('awaiting=me: faculty first, then the office', async () => {
+    const draft = (await uploadAgreement()).body.submission;
+    await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
+    expect((await as('faculty').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);
+    expect((await as('committee').get('/api/v1/submissions?awaiting=me')).body.total).toBe(0);
+    await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
+    expect((await as('faculty').get('/api/v1/submissions?awaiting=me')).body.total).toBe(0);
+    expect((await as('committee').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);
+    expect((await as('incharge').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);
   });
 });
 
@@ -169,8 +219,8 @@ describe('File uploads', () => {
 
   test('a failed request removes the file it uploaded', async () => {
     const before = uploadCount();
-    const res = await request(app).post('/api/v1/submissions').set(auth('student')).field('docType', 'intake').attach('file', PDF, { filename: 'x.pdf', contentType: 'application/pdf' });
-    expect(res.status).toBe(400); // the intake form takes no file
+    const res = await request(app).post('/api/v1/submissions').set(auth('student')).field('docType', 'weekly_log').attach('file', PDF, { filename: 'x.pdf', contentType: 'application/pdf' });
+    expect(res.status).toBe(400); // a weekly log needs a week number
     expect(uploadCount()).toBe(before);
   });
 
@@ -262,17 +312,12 @@ describe('Deadlines lock editing; the Incharge can unlock', () => {
 });
 
 describe('Lists and read-only roles', () => {
-  test('awaiting=me shows each reviewer only what waits for them', async () => {
+  test('awaiting=me: a registration form waits only for the Internship Incharge', async () => {
     const draft = await startIntake();
     await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
-
-    expect((await as('faculty').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);
-    expect((await as('committee').get('/api/v1/submissions?awaiting=me')).body.total).toBe(0);
-
-    await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'approve' });
-    expect((await as('faculty').get('/api/v1/submissions?awaiting=me')).body.total).toBe(0);
-    expect((await as('committee').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);
     expect((await as('incharge').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);
+    expect((await as('faculty').get('/api/v1/submissions?awaiting=me')).body.total).toBe(0);
+    expect((await as('committee').get('/api/v1/submissions?awaiting=me')).body.total).toBe(0);
   });
 
   test('a student sees only their own documents', async () => {
@@ -282,15 +327,17 @@ describe('Lists and read-only roles', () => {
     expect(res.body.items.map((s) => s.student.regNo)).toEqual(['FA22-BCS-001']);
   });
 
-  test('a student without a Faculty Supervisor can save but not submit; after assignment the faculty sees it', async () => {
-    const draft = await startIntake('student2'); // cs2 has no supervisor in scopeWorld
+  test('a student without a Faculty Supervisor can save a proposal but not submit it; after assignment the faculty sees it', async () => {
+    const draft = (await uploadProposal('student2')).body.submission; // cs2 has no supervisor in scopeWorld
     const refused = await as('student2').post(`/api/v1/submissions/${draft._id}/submit`);
     expect(refused.status).toBe(409);
     expect(refused.body.error.code).toBe('NO_SUPERVISOR');
     expect((await Submission.findById(draft._id)).status).toBe('draft');
     expect((await as('student2').get('/api/v1/me')).body.supervisor).toBeNull();
 
-    await as('pi').post('/api/v1/assignments', { facultyId: String(w.csFaculty._id), studentIds: [String(w.csStudent2._id)] });
+    // A supervisor is assigned only after the registration is approved.
+    await Submission.create({ student: w.csStudent2._id, docType: 'intake', status: 'approved', form: INTAKE });
+    expect((await as('pi').post('/api/v1/assignments', { facultyId: String(w.csFaculty._id), studentIds: [String(w.csStudent2._id)] })).status).toBe(201);
     expect((await as('student2').get('/api/v1/me')).body.supervisor.email).toBe('faculty@university.edu.pk');
     expect((await as('student2').post(`/api/v1/submissions/${draft._id}/submit`)).status).toBe(200);
     const queue = await as('faculty').get('/api/v1/submissions?awaiting=me');
@@ -300,7 +347,7 @@ describe('Lists and read-only roles', () => {
   test('a rejected document leaves every queue; the student can fix it and submit again', async () => {
     const draft = await startIntake();
     await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
-    const rejected = await as('faculty').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'reject', comment: 'The company is not registered.' });
+    const rejected = await as('incharge').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'reject', comment: 'The company is not registered.' });
     expect(rejected.body.submission?.status ?? (await Submission.findById(draft._id)).status).toBe('rejected');
     for (const who of ['faculty', 'committee', 'incharge']) {
       expect([who, (await as(who).get('/api/v1/submissions?awaiting=me')).body.total]).toEqual([who, 0]);
@@ -312,7 +359,7 @@ describe('Lists and read-only roles', () => {
     expect((await as('student').post(`/api/v1/submissions/${draft._id}/submit`)).status).toBe(200);
     const again = await Submission.findById(draft._id);
     expect([again.status, again.currentStage, again.reviews.length]).toEqual(['submitted', 0, 1]);
-    expect((await as('faculty').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);
+    expect((await as('incharge').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);
   });
 
   test('HOD and Program Incharge can read but not review', async () => {
