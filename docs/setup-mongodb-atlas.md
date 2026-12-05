@@ -76,6 +76,17 @@ The tests don't use Atlas. `npm test` and `npm run test:api:local` still use you
 | --- | --- |
 | `bad auth : authentication failed` | Wrong username or password in the string, or the `< >` were left in. Reset the password in Database Access. |
 | `Could not connect to any servers` / timeout | Your IP isn't in Network Access. Add it again (step 3). Some university Wi-Fi blocks port 27017, so try your phone's hotspot. |
-| `querySrv ENOTFOUND` | A typo in the cluster address, or your DNS blocks SRV lookups. Copy the string again, or set your network DNS to 8.8.8.8. |
+| `querySrv ECONNREFUSED` or `querySrv ENOTFOUND` | Node on Windows could not do the DNS lookup that `mongodb+srv` needs. Fixed: the server now asks 8.8.8.8 and 1.1.1.1 for Atlas addresses. If your network blocks those, set `DNS_SERVERS=` in `.env` to servers that work, or use the standard connection string (see below). Also check for typos in the cluster address. |
 | Data appears in a database called `test` | You forgot `/internbridge` before the `?` (step 4). |
 | `npm run db:reset` says not authorized | Fixed: it now empties every collection when the Atlas user can't drop the whole database. |
+
+## Fallback: the standard (non-SRV) connection string
+
+If `mongodb+srv` still won't connect, use the long form, which needs no SRV lookup.
+
+1. In Atlas: **Connect > Drivers**. Under the driver **version** list, pick the oldest Node.js version offered, for example "2.2.12 or later". The string then starts with `mongodb://` and lists three hosts.
+2. It looks like this:
+   ```
+   mongodb://internbridge_app:<db_password>@cluster0-shard-00-00.abcde.mongodb.net:27017,cluster0-shard-00-01.abcde.mongodb.net:27017,cluster0-shard-00-02.abcde.mongodb.net:27017/?ssl=true&replicaSet=atlas-xxxxxx-shard-0&authSource=admin&retryWrites=true&w=majority
+   ```
+3. As before, put in the password and add `internbridge` after the last `/` and before the `?` (`...:27017/internbridge?ssl=true...`). Then use it as `MONGODB_URI` in `server\.env`.
