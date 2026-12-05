@@ -37,8 +37,9 @@ export function AuthProvider({ children }) {
   }, [loadMe]);
 
   const login = useCallback(
-    async (email, password) => {
-      const { data } = await api.post('/auth/login', { email, password });
+    // tab = { portal: 'student' } or { portal: 'staff', role }: the server refuses an account on the wrong tab.
+    async (email, password, tab = {}) => {
+      const { data } = await api.post('/auth/login', { email, password, ...tab });
       tokenStore.set(data.token);
       return loadMe();
     },

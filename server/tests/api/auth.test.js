@@ -144,3 +144,44 @@ describe('logout', () => {
     expect(after.status).toBe(401);
   });
 });
+
+describe('Student and Staff tabs on the login page', () => {
+  const login = (body) => request(app).post('/api/v1/auth/login').send({ password: PASSWORD, ...body });
+
+  test('a student signs in on the Student tab but not on the Staff tab', async () => {
+    expect((await login({ email: 'student@university.edu.pk', portal: 'student' })).status).toBe(200);
+    const staffTab = await login({ email: 'student@university.edu.pk', portal: 'staff', role: 'hod' });
+    expect(staffTab.status).toBe(403);
+    expect(staffTab.body.error.code).toBe('WRONG_PORTAL');
+    expect(staffTab.body.error.message).toMatch(/Student tab/);
+    expect(staffTab.body.token).toBeUndefined();
+  });
+
+  test('staff cannot sign in on the Student tab', async () => {
+    const res = await login({ email: 'hod@university.edu.pk', portal: 'student' });
+    expect(res.status).toBe(403);
+    expect(res.body.error.message).toMatch(/Staff tab/);
+  });
+
+  test('on the Staff tab the chosen role must be the account role', async () => {
+    expect((await login({ email: 'hod@university.edu.pk', portal: 'staff', role: 'hod' })).status).toBe(200);
+    expect((await login({ email: 'pi@university.edu.pk', portal: 'staff', role: 'program_incharge' })).status).toBe(200);
+    const wrongRole = await login({ email: 'hod@university.edu.pk', portal: 'staff', role: 'internship_incharge' });
+    expect(wrongRole.status).toBe(403);
+    expect(wrongRole.body.error.message).toMatch(/not registered as Internship Incharge/);
+    const entry = await AuditLog.findOne({ action: 'auth.login_failed', entityId: world.users.hod._id });
+    expect(entry.reason).toMatch(/staff/);
+  });
+
+  test('the Staff tab needs a role, and the role list has no student', async () => {
+    expect((await login({ email: 'hod@university.edu.pk', portal: 'staff' })).status).toBe(400);
+    expect((await login({ email: 'student@university.edu.pk', portal: 'staff', role: 'student' })).status).toBe(400);
+    expect((await login({ email: 'student@university.edu.pk', portal: 'student', role: 'hod' })).status).toBe(400);
+  });
+
+  test('a wrong password on the wrong tab still says only "incorrect", so roles are not revealed', async () => {
+    const res = await login({ email: 'hod@university.edu.pk', password: 'Nope@1234', portal: 'student' });
+    expect(res.status).toBe(401);
+    expect(res.body.error.message).toBe('Email or password is incorrect.');
+  });
+});

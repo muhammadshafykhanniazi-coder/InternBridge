@@ -12,13 +12,9 @@ import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import TempPasswordNotice from '../../components/TempPasswordNotice.jsx';
 
-export const STAFF_ROLES = [
-  { code: 'faculty_supervisor', label: 'Faculty Supervisor', needs: 'program' },
-  { code: 'program_incharge', label: 'Program Incharge', needs: 'program' },
-  { code: 'hod', label: 'Head of Department', needs: 'department' },
-  { code: 'committee', label: 'Internship Committee', needs: null },
-  { code: 'internship_incharge', label: 'Internship Incharge', needs: null },
-];
+import { STAFF_ROLES } from '../../config/roles.js';
+
+export { STAFF_ROLES };
 
 const ROLE_LABELS = {
   student: 'Student',

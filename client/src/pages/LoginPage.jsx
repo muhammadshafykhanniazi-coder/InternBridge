@@ -6,16 +6,18 @@ import { ACCENTS, applyAccent, savedAccent } from '../theme/accent.js';
 import Button from '../components/ui/Button.jsx';
 import Input from '../components/ui/Input.jsx';
 import Alert from '../components/ui/Alert.jsx';
+import Select from '../components/ui/Select.jsx';
+import { STAFF_ROLES } from '../config/roles.js';
 import Logo from '../components/Logo.jsx';
 import { BRAND } from '../config/brand.js';
 
 const CAMPUS_PHOTO = '/campus.jpg';
 
-// The tabs only change the wording: everyone signs in the same way, and the server
-// decides the role from the account.
+// Students sign in on the Student tab only. Staff sign in on the Staff tab and pick their role.
+// The server checks both, so a student account is refused on the Staff tab and the other way round.
 const TABS = {
   student: { label: 'Student', title: 'Sign in to Student Console', help: 'Use your university email and the password issued by the Internship Incharge.' },
-  staff: { label: 'Staff', title: 'Sign in to Staff Console', help: 'Faculty, committee, program incharge, HOD and internship office accounts.' },
+  staff: { label: 'Staff', title: 'Sign in to Staff Console', help: 'Choose your role, then sign in with your university email.' },
 };
 
 function ThemeButton() {
@@ -38,7 +40,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [tab, setTab] = useState('student');
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ email: '', password: '', role: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -48,9 +50,13 @@ export default function LoginPage() {
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
+    if (tab === 'staff' && !form.role) {
+      setError('Choose your role.');
+      return;
+    }
     setBusy(true);
     try {
-      const me = await login(form.email.trim(), form.password);
+      const me = await login(form.email.trim(), form.password, tab === 'staff' ? { portal: 'staff', role: form.role } : { portal: 'student' });
       if (!me) throw new Error('Could not load your account.');
       navigate(me.user.mustChangePassword ? '/change-password' : location.state?.from || '/', { replace: true });
     } catch (err) {
@@ -102,7 +108,10 @@ export default function LoginPage() {
                 role="tab"
                 type="button"
                 aria-selected={tab === key}
-                onClick={() => setTab(key)}
+                onClick={() => {
+                  setTab(key);
+                  setError('');
+                }}
                 className={`-mb-px border-b-2 pb-3 text-sm font-semibold transition ${tab === key ? 'border-accent text-white' : 'border-transparent text-muted hover:text-slate-200'}`}
               >
                 {t.label}
@@ -114,6 +123,16 @@ export default function LoginPage() {
 
           <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
             <Alert tone="error">{error}</Alert>
+            {tab === 'staff' && (
+              <Select label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} required>
+                <option value="">Choose your role…</option>
+                {STAFF_ROLES.map((r) => (
+                  <option key={r.code} value={r.code}>
+                    {r.label}
+                  </option>
+                ))}
+              </Select>
+            )}
             <Input
               label="Email"
               type="email"

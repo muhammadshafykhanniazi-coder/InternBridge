@@ -16,13 +16,7 @@ const bulkStudentsSchema = z.object({
   students: z.array(studentSchema).min(1, 'Send at least one student.').max(500, 'At most 500 students per upload.'),
 }).strict();
 
-const STAFF_ROLES = [
-  ROLES.COMMITTEE,
-  ROLES.INTERNSHIP_INCHARGE,
-  ROLES.PROGRAM_INCHARGE,
-  ROLES.HOD,
-  ROLES.FACULTY_SUPERVISOR,
-];
+const { STAFF_ROLES } = require('../constants/roles');
 
 const staffSchema = z.object({
   name,
