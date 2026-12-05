@@ -12,7 +12,7 @@ beforeEach(clearDB);
 test('every demo account can log in, and running it twice changes nothing', async () => {
   const rows = await seedDemoData();
   await seedDemoData(); // second run must not fail or duplicate
-  expect(rows).toHaveLength(9);
+  expect(rows).toHaveLength(10);
   for (const [, email] of rows) {
     const res = await request(app).post('/api/v1/auth/login').send({ email, password: DEMO_PASSWORD });
     expect([email, res.status]).toEqual([email, 200]);
@@ -29,4 +29,7 @@ test('scope works on demo data: faculty1 sees two students, the Program Incharge
   const pi = await login(rows['Program Incharge (BSCS)']);
   expect((await request(app).get('/api/v1/students').set('Authorization', `Bearer ${faculty}`)).body.total).toBe(2);
   expect((await request(app).get('/api/v1/students').set('Authorization', `Bearer ${pi}`)).body.total).toBe(3);
+  // The demo Incharge can open the Users screen (users:manage).
+  const incharge = await login(rows['Internship Incharge']);
+  expect((await request(app).get('/api/v1/users').set('Authorization', `Bearer ${incharge}`)).status).toBe(200);
 });

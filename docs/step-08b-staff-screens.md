@@ -58,7 +58,7 @@ cd server && npm run dev          # terminal 1
 cd ~/InternBridge/client && npm run dev   # terminal 2, open http://localhost:5173
 ```
 
-Demo staff accounts all use `Demo@12345`. The Incharge account is the bootstrap one from `npm run seed` (its email and password are in your `server/.env`).
+Demo accounts all use `Demo@12345`. Run `npm run seed:demo` again to get the demo Internship Incharge, `incharge@<your student domain>` (the seed prints the exact email).
 
 ## How to test
 

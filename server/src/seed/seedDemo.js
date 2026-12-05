@@ -40,6 +40,8 @@ async function seedDemoData() {
   const bsse = await Program.findOne({ code: 'BSSE' });
 
   const staff = {
+    // A demo Internship Incharge (the admin role), so the Users, Deadlines and Marking policy screens can be tried.
+    incharge: await ensureUser({ name: 'Dr Kamran Javed (Internship Incharge)', email: mail('incharge'), roleCode: ROLES.INTERNSHIP_INCHARGE }),
     committee: await ensureUser({ name: 'Ayesha Khan (Committee)', email: mail('committee'), roleCode: ROLES.COMMITTEE }),
     programIncharge: await ensureUser({ name: 'Dr Imran Ali (Program Incharge BSCS)', email: mail('pi.bscs'), roleCode: ROLES.PROGRAM_INCHARGE, program: bscs }),
     hod: await ensureUser({ name: 'Dr Sana Malik (HOD CS)', email: mail('hod.cs'), roleCode: ROLES.HOD, department: cs }),
@@ -91,6 +93,7 @@ async function seedDemoData() {
   }
 
   return [
+    ['Internship Incharge', mail('incharge')],
     ['Internship Committee', mail('committee')],
     ['Program Incharge (BSCS)', mail('pi.bscs')],
     ['HOD (CS)', mail('hod.cs')],
