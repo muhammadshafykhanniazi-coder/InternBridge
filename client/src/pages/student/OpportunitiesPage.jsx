@@ -7,6 +7,8 @@ import Input from '../../components/ui/Input.jsx';
 import Alert from '../../components/ui/Alert.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import ManageOpportunities from '../staff/ManageOpportunities.jsx';
 
 // Only http(s) links become clickable (the server checks this too).
 export function safeLink(link) {
@@ -70,6 +72,9 @@ export default function OpportunitiesPage() {
   const [list, setList] = useState(null);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
+  const [version, setVersion] = useState(0);
+  const { can } = useAuth();
+  const canManage = can('opportunities:manage');
 
   useEffect(() => {
     api
@@ -79,7 +84,7 @@ export default function OpportunitiesPage() {
         setError(errorMessage(err));
         setList([]);
       });
-  }, []);
+  }, [version]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -90,11 +95,12 @@ export default function OpportunitiesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Student"
+        eyebrow={canManage ? 'Internship Incharge' : 'Student'}
         title="Opportunities"
-        subtitle="Posted by the Internship Incharge. Click a post to open the company's job page."
+        subtitle={canManage ? 'Post company links and posters. Students are taken to the job page when they click.' : "Posted by the Internship Incharge. Click a post to open the company's job page."}
         chip={list ? list.length : null}
       />
+      {canManage && <ManageOpportunities onChanged={() => setVersion((v) => v + 1)} />}
       <div className="mb-6 max-w-sm">
         <Input aria-label="Search opportunities" placeholder="Search company or role" value={query} onChange={(e) => setQuery(e.target.value)} trailing={<Search className="h-4 w-4 text-muted" />} />
       </div>

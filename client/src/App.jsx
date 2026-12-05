@@ -9,6 +9,12 @@ import StudentsPage from './pages/StudentsPage.jsx';
 import ProfilePage from './pages/student/ProfilePage.jsx';
 import DocumentsPage from './pages/student/DocumentsPage.jsx';
 import OpportunitiesPage from './pages/student/OpportunitiesPage.jsx';
+import UsersPage from './pages/staff/UsersPage.jsx';
+import ReviewQueuePage from './pages/staff/ReviewQueuePage.jsx';
+import AssignmentsPage from './pages/staff/AssignmentsPage.jsx';
+import DeadlinesPage from './pages/staff/DeadlinesPage.jsx';
+import MarksPage from './pages/staff/MarksPage.jsx';
+import MarkingPolicyPage from './pages/staff/MarkingPolicyPage.jsx';
 import ComingSoonPage from './pages/ComingSoonPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import SiteEvaluationPage from './pages/site/SiteEvaluationPage.jsx';
@@ -20,6 +26,12 @@ const PAGES = {
   '/profile': ProfilePage,
   '/documents': DocumentsPage,
   '/opportunities': OpportunitiesPage,
+  '/reviews': ReviewQueuePage,
+  '/assignments': AssignmentsPage,
+  '/marks': MarksPage,
+  '/deadlines': DeadlinesPage,
+  '/users': UsersPage,
+  '/marking-policy': MarkingPolicyPage,
 };
 
 export default function App() {

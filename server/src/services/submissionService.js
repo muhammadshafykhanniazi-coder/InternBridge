@@ -8,7 +8,7 @@
 //                A reviewer can only decide at the stage that is waiting for their role,
 //                and only for students inside their scope.
 const ApiError = require('../utils/ApiError');
-const { Submission, StudentProfile } = require('../models');
+const { Submission, StudentProfile, SupervisorAssignment } = require('../models');
 const { DOC_RULES, STAGE_REVIEWERS, EDITABLE_STATUSES } = require('../constants/documents');
 const { intakeFormSchema } = require('../validators/submission.validators');
 const { toStoredFile } = require('../utils/storage');
@@ -101,6 +101,14 @@ async function submit(submission, userId, req) {
   const rules = DOC_RULES[submission.docType];
   if (rules.needsFile && !submission.file) throw ApiError.badRequest('Upload the file before submitting.');
   if (rules.needsForm && !submission.form) throw ApiError.badRequest('Fill in the form before submitting.');
+  // The first reviewer is the Faculty Supervisor. Without one the document would wait in nobody's queue.
+  if (rules.chain[0] === 'faculty' && !(await SupervisorAssignment.exists({ student: submission.student, isActive: true }))) {
+    throw new ApiError(
+      409,
+      'NO_SUPERVISOR',
+      'You do not have a Faculty Supervisor yet, so nobody can review this. Your draft is saved. Ask your Program Incharge to assign a supervisor, then submit again.'
+    );
+  }
   const before = submission.status;
   submission.status = 'submitted';
   submission.currentStage = 0;

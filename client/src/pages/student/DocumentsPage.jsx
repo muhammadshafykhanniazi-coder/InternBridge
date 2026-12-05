@@ -10,6 +10,7 @@ import Alert from '../../components/ui/Alert.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import { DOCUMENTS, EDITABLE, STATUS, docByType, waitingFor } from '../../config/documents.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
 
 const INTAKE_FIELDS = [
   { name: 'companyName', label: 'Company name' },
@@ -218,6 +219,7 @@ function DocumentRow({ doc, submission, weekNo, deadline, onChanged, title }) {
 }
 
 export default function DocumentsPage() {
+  const { me } = useAuth();
   const [submissions, setSubmissions] = useState(null);
   const [deadlines, setDeadlines] = useState([]);
   const [error, setError] = useState('');
@@ -251,6 +253,14 @@ export default function DocumentsPage() {
     <>
       <PageHeader eyebrow="Student" title="My documents" subtitle="Open a document to fill it in, upload a file, or read reviewer comments." chip={`${approved} approved`} />
       <Alert tone="error">{error}</Alert>
+      {me?.supervisor === null && (
+        <div className="mb-4">
+          <Alert tone="warning">
+            You do not have a Faculty Supervisor yet. You can fill in and save drafts, but you can only submit after your Program Incharge assigns a supervisor.
+          </Alert>
+        </div>
+      )}
+      {me?.supervisor && <p className="mb-4 text-sm text-muted">Your Faculty Supervisor: <span className="font-semibold text-slate-100">{me.supervisor.name}</span></p>}
       <div className="space-y-3">
         {DOCUMENTS.filter((d) => !d.weekly).map((doc) => (
           <DocumentRow key={doc.type} doc={doc} submission={byType(doc.type)} deadline={deadlineFor(deadlines, doc.type)} onChanged={load} />

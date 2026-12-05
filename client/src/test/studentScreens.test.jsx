@@ -136,3 +136,13 @@ describe('My profile', () => {
     expect(await screen.findByText('Profile saved.')).toBeInTheDocument();
   });
 });
+
+describe('No supervisor yet', () => {
+  test('My documents warns that submitting needs a supervisor', async () => {
+    vi.spyOn(api, 'get').mockImplementation(async (path) => ({ data: path.startsWith('/me/deadlines') ? { deadlines: [] } : { items: [] } }));
+    const auth = studentAuth();
+    auth.me = { ...auth.me, supervisor: null };
+    renderWithAuth(<DocumentsPage />, { auth });
+    expect(await screen.findByText(/do not have a Faculty Supervisor yet/)).toBeInTheDocument();
+  });
+});

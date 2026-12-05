@@ -1,0 +1,405 @@
+import { useEffect, useState } from 'react';
+import { RotateCcw, Upload, UserPlus, UsersRound } from 'lucide-react';
+import { api, errorMessage } from '../../api/client.js';
+import { useFetch } from '../../hooks/useFetch.js';
+import Card from '../../components/ui/Card.jsx';
+import Badge from '../../components/ui/Badge.jsx';
+import Button from '../../components/ui/Button.jsx';
+import Input from '../../components/ui/Input.jsx';
+import Select from '../../components/ui/Select.jsx';
+import Alert from '../../components/ui/Alert.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
+import DataTable from '../../components/DataTable.jsx';
+import TempPasswordNotice from '../../components/TempPasswordNotice.jsx';
+
+export const STAFF_ROLES = [
+  { code: 'faculty_supervisor', label: 'Faculty Supervisor', needs: 'program' },
+  { code: 'program_incharge', label: 'Program Incharge', needs: 'program' },
+  { code: 'hod', label: 'Head of Department', needs: 'department' },
+  { code: 'committee', label: 'Internship Committee', needs: null },
+  { code: 'internship_incharge', label: 'Internship Incharge', needs: null },
+];
+
+const ROLE_LABELS = {
+  student: 'Student',
+  ...Object.fromEntries(STAFF_ROLES.map((r) => [r.code, r.label])),
+};
+
+// Splits one CSV line. Handles "quoted, values" but not line breaks inside quotes.
+function splitCsvLine(line) {
+  const out = [];
+  let cur = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (ch === '"' && line[i + 1] === '"') {
+      cur += '"';
+      i += 1;
+    } else if (ch === '"') quoted = !quoted;
+    else if (ch === ',' && !quoted) {
+      out.push(cur.trim());
+      cur = '';
+    } else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+// CSV columns: name,email,regNo,program,semester,section  (program = code like BSCS)
+// Returns rows ready for POST /users/students/bulk, plus problems found before sending.
+export function parseStudentCsv(text, programs) {
+  const byCode = new Map(programs.map((p) => [p.code.toUpperCase(), p._id]));
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length && /^name\s*,/i.test(lines[0])) lines.shift(); // header row
+  const rows = [];
+  const errors = [];
+  lines.forEach((line, i) => {
+    const [name, email, regNo, programCode = '', semester, section] = splitCsvLine(line);
+    const program = byCode.get(programCode.toUpperCase());
+    if (!name || !email || !regNo || !semester) errors.push(`Line ${i + 1}: needs name, email, regNo, program and semester.`);
+    else if (!program) errors.push(`Line ${i + 1}: unknown program "${programCode}".`);
+    else rows.push({ name, email, regNo, program, semester: Number(semester), ...(section ? { section } : {}) });
+  });
+  return { rows, errors };
+}
+
+function UserList({ refreshKey }) {
+  const [filters, setFilters] = useState({ role: '', search: '', page: 1 });
+  const params = { limit: 20, page: filters.page, ...(filters.role && { role: filters.role }), ...(filters.search && { search: filters.search }) };
+  const { data, error, reload } = useFetch('/users', params);
+  // Reload the list after an account is created on another tab.
+  useEffect(() => {
+    if (refreshKey) reload();
+  }, [refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [notice, setNotice] = useState(null);
+  const [message, setMessage] = useState('');
+
+  async function toggle(user) {
+    const status = user.status === 'active' ? 'inactive' : 'active';
+    const reason = window.prompt(`Reason for making ${user.email} ${status}?`);
+    if (!reason) return;
+    try {
+      await api.patch(`/users/${user._id}/status`, { status, reason });
+      reload();
+    } catch (err) {
+      setMessage(errorMessage(err));
+    }
+  }
+
+  async function reset(user) {
+    try {
+      const { data: res } = await api.post(`/users/${user._id}/reset-password`);
+      setNotice({ email: user.email, tempPassword: res.tempPassword });
+    } catch (err) {
+      setMessage(errorMessage(err));
+    }
+  }
+
+  const columns = [
+    { key: 'name', label: 'Name', render: (u) => <span className="font-medium text-white">{u.name}</span> },
+    { key: 'email', label: 'Email', render: (u) => <span className="font-mono text-xs">{u.email}</span> },
+    { key: 'role', label: 'Role', render: (u) => ROLE_LABELS[u.roleCode] ?? u.roleCode },
+    { key: 'program', label: 'Program', render: (u) => u.program?.code ?? '–' },
+    { key: 'status', label: 'Status', render: (u) => <Badge tone={u.status === 'active' ? 'green' : 'rose'}>{u.status}</Badge> },
+    {
+      key: 'actions',
+      label: '',
+      className: 'text-right',
+      render: (u) => (
+        <span className="inline-flex gap-2">
+          <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => reset(u)}>
+            <RotateCcw className="h-3.5 w-3.5" /> Reset password
+          </Button>
+          <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => toggle(u)}>
+            {u.status === 'active' ? 'Deactivate' : 'Activate'}
+          </Button>
+        </span>
+      ),
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-3">
+        <Input className="w-64" aria-label="Search users" placeholder="Search name or email" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })} />
+        <Select className="w-56" aria-label="Filter by role" value={filters.role} onChange={(e) => setFilters({ ...filters, role: e.target.value, page: 1 })}>
+          <option value="">All roles</option>
+          {Object.entries(ROLE_LABELS).map(([code, label]) => (
+            <option key={code} value={code}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <TempPasswordNotice {...(notice ?? {})} onClose={() => setNotice(null)} />
+      <Alert tone="error">{error || message}</Alert>
+      <DataTable columns={columns} rows={data?.items ?? []} empty="No users match." />
+      {data && data.total > data.limit && (
+        <div className="flex items-center justify-end gap-3 text-sm text-muted">
+          Page {data.page} of {Math.ceil(data.total / data.limit)}
+          <Button variant="secondary" disabled={data.page <= 1} onClick={() => setFilters({ ...filters, page: data.page - 1 })}>
+            Previous
+          </Button>
+          <Button variant="secondary" disabled={data.page * data.limit >= data.total} onClick={() => setFilters({ ...filters, page: data.page + 1 })}>
+            Next
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const EMPTY_STUDENT = { name: '', email: '', regNo: '', program: '', semester: '7', section: '' };
+
+function StudentForm({ programs, onCreated }) {
+  const [form, setForm] = useState(EMPTY_STUDENT);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState(null);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const body = { ...form, semester: Number(form.semester) };
+    if (!body.section) delete body.section;
+    try {
+      const { data } = await api.post('/users/students', body);
+      setNotice({ email: data.user.email, tempPassword: data.tempPassword });
+      setForm(EMPTY_STUDENT);
+      onCreated();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input label="Full name" value={form.name} onChange={set('name')} required />
+        <Input label="University email" type="email" placeholder="fa22-bcs-010@..." value={form.email} onChange={set('email')} required />
+        <Input label="Registration no." placeholder="FA22-BCS-010" value={form.regNo} onChange={set('regNo')} required />
+        <Select label="Program" value={form.program} onChange={set('program')} required>
+          <option value="">Choose…</option>
+          {programs.map((p) => (
+            <option key={p._id} value={p._id}>
+              {p.code} · {p.name}
+            </option>
+          ))}
+        </Select>
+        <Input label="Semester" type="number" min="1" max="12" value={form.semester} onChange={set('semester')} required />
+        <Input label="Section (optional)" value={form.section} onChange={set('section')} />
+      </div>
+      <Alert tone="error">{error}</Alert>
+      <TempPasswordNotice {...(notice ?? {})} onClose={() => setNotice(null)} />
+      {notice && <Alert tone="info">Next step: the student's Program Incharge assigns a Faculty Supervisor (Supervisor assignments). The student cannot submit documents until then.</Alert>}
+      <Button type="submit" loading={busy}>
+        <UserPlus className="h-4 w-4" /> Create student account
+      </Button>
+    </form>
+  );
+}
+
+const EMPTY_STAFF = { name: '', email: '', role: 'faculty_supervisor', program: '', department: '', designation: '' };
+
+function StaffForm({ programs, departments, onCreated }) {
+  const [form, setForm] = useState(EMPTY_STAFF);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState(null);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const needs = STAFF_ROLES.find((r) => r.code === form.role)?.needs;
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const body = { name: form.name, email: form.email, role: form.role };
+    if (needs === 'program') body.program = form.program;
+    if (needs === 'department') body.department = form.department;
+    if (form.designation) body.designation = form.designation;
+    try {
+      const { data } = await api.post('/users/staff', body);
+      setNotice({ email: data.user.email, tempPassword: data.tempPassword });
+      setForm(EMPTY_STAFF);
+      onCreated();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input label="Full name" value={form.name} onChange={set('name')} required />
+        <Input label="Email" type="email" value={form.email} onChange={set('email')} required />
+        <Select label="Role" value={form.role} onChange={set('role')}>
+          {STAFF_ROLES.map((r) => (
+            <option key={r.code} value={r.code}>
+              {r.label}
+            </option>
+          ))}
+        </Select>
+        {needs === 'program' && (
+          <Select label="Program" value={form.program} onChange={set('program')} required>
+            <option value="">Choose…</option>
+            {programs.map((p) => (
+              <option key={p._id} value={p._id}>
+                {p.code} · {p.name}
+              </option>
+            ))}
+          </Select>
+        )}
+        {needs === 'department' && (
+          <Select label="Department" value={form.department} onChange={set('department')} required>
+            <option value="">Choose…</option>
+            {departments.map((d) => (
+              <option key={d._id} value={d._id}>
+                {d.code} · {d.name}
+              </option>
+            ))}
+          </Select>
+        )}
+        <Input label="Designation (optional)" placeholder="Lecturer" value={form.designation} onChange={set('designation')} />
+      </div>
+      <Alert tone="error">{error}</Alert>
+      <TempPasswordNotice {...(notice ?? {})} onClose={() => setNotice(null)} />
+      <Button type="submit" loading={busy}>
+        <UserPlus className="h-4 w-4" /> Create staff account
+      </Button>
+    </form>
+  );
+}
+
+function BulkUpload({ programs, onCreated }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [problems, setProblems] = useState([]);
+  const [result, setResult] = useState(null);
+
+  async function readFile(file) {
+    if (file) setText(await file.text());
+  }
+
+  async function send() {
+    const { rows, errors } = parseStudentCsv(text, programs);
+    setProblems(errors);
+    setResult(null);
+    if (errors.length || rows.length === 0) return;
+    setBusy(true);
+    try {
+      const { data } = await api.post('/users/students/bulk', { students: rows });
+      setResult(data);
+      onCreated();
+    } catch (err) {
+      // 400 still carries { created, failed } when every row failed.
+      if (err.response?.data?.failed) setResult(err.response.data);
+      else setProblems([errorMessage(err)]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function downloadPasswords() {
+    const csv = ['email,tempPassword', ...result.created.map((c) => `${c.email},${c.tempPassword}`)].join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'new-student-passwords.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted">
+        One student per line: <span className="font-mono text-slate-200">name,email,regNo,program,semester,section</span>. Program is the code, like BSCS. A header row is skipped.
+      </p>
+      <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-ink-800 px-4 py-2.5 text-sm font-semibold text-slate-100 ring-1 ring-inset ring-line hover:bg-ink-700">
+        <Upload className="h-4 w-4" /> Choose CSV file
+        <input type="file" accept=".csv,text/csv" className="hidden" aria-label="CSV file" onChange={(e) => readFile(e.target.files[0])} />
+      </label>
+      <Input as="textarea" rows={6} label="Or paste the rows" value={text} onChange={(e) => setText(e.target.value)} placeholder={'Ali Raza,fa22-bcs-010@cuiatd.edu.pk,FA22-BCS-010,BSCS,7,A'} />
+      {problems.length > 0 && (
+        <Alert tone="error">
+          <ul className="list-disc pl-4">
+            {problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
+      <Button onClick={send} loading={busy} disabled={!text.trim()}>
+        <UsersRound className="h-4 w-4" /> Create accounts
+      </Button>
+      {result && (
+        <Card className="space-y-3 p-4 text-sm">
+          <p className="text-white">
+            Created <b>{result.created.length}</b>, failed <b>{result.failed.length}</b>.
+          </p>
+          {result.failed.length > 0 && (
+            <ul className="space-y-1 text-rose-300">
+              {result.failed.map((f) => (
+                <li key={f.row}>
+                  Row {f.row} ({f.email}): {f.error}
+                </li>
+              ))}
+            </ul>
+          )}
+          {result.created.length > 0 && (
+            <Button variant="secondary" onClick={downloadPasswords}>
+              Download temporary passwords (CSV)
+            </Button>
+          )}
+        </Card>
+      )}
+    </div>
+  );
+}
+
+const TABS = [
+  { key: 'list', label: 'All users' },
+  { key: 'student', label: 'Add student' },
+  { key: 'staff', label: 'Add staff' },
+  { key: 'bulk', label: 'Bulk upload' },
+];
+
+export default function UsersPage() {
+  const [tab, setTab] = useState('list');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const programs = useFetch('/academics/programs').data?.items ?? [];
+  const departments = useFetch('/academics/departments').data?.items ?? [];
+  const created = () => setRefreshKey((k) => k + 1);
+
+  return (
+    <>
+      <PageHeader eyebrow="Internship Incharge" title="Users" subtitle="Create student and staff accounts. Each new account gets a temporary password that must be changed at first login." />
+      <div role="tablist" className="mb-6 flex flex-wrap gap-2">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => setTab(t.key)}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${tab === t.key ? 'bg-white text-accent-ink' : 'text-slate-200 hover:bg-ink-800'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tab === 'list' && <UserList refreshKey={refreshKey} />}
+      {tab !== 'list' && (
+        <Card className="max-w-3xl p-6">
+          {tab === 'student' && <StudentForm programs={programs} onCreated={created} />}
+          {tab === 'staff' && <StaffForm programs={programs} departments={departments} onCreated={created} />}
+          {tab === 'bulk' && <BulkUpload programs={programs} onCreated={created} />}
+        </Card>
+      )}
+    </>
+  );
+}

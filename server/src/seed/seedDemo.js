@@ -15,7 +15,18 @@ const mail = (local) => `${local}@${DOMAIN}`;
 
 async function ensureUser({ name, email, roleCode, program, department }) {
   const existing = await User.findOne({ email });
-  if (existing) return { user: existing, created: false };
+  if (existing) {
+    // Running seed:demo again resets a demo account, so you can always log in with the demo password,
+    // even if the account was made earlier by "npm run seed" or its password was changed.
+    const role = await Role.findOne({ code: roleCode });
+    existing.passwordHash = await hashPassword(DEMO_PASSWORD);
+    existing.mustChangePassword = false;
+    existing.status = 'active';
+    existing.role = role._id;
+    existing.roleCode = roleCode;
+    await existing.save();
+    return { user: existing, created: false };
+  }
   const role = await Role.findOne({ code: roleCode });
   const user = await User.create({
     name,
@@ -40,15 +51,21 @@ async function seedDemoData() {
   const bsse = await Program.findOne({ code: 'BSSE' });
 
   const staff = {
+    // A demo Internship Incharge (the admin role), so the Users, Deadlines and Marking policy screens can be tried.
+    incharge: await ensureUser({ name: 'Dr Kamran Javed (Internship Incharge)', email: mail('incharge'), roleCode: ROLES.INTERNSHIP_INCHARGE }),
     committee: await ensureUser({ name: 'Ayesha Khan (Committee)', email: mail('committee'), roleCode: ROLES.COMMITTEE }),
     programIncharge: await ensureUser({ name: 'Dr Imran Ali (Program Incharge BSCS)', email: mail('pi.bscs'), roleCode: ROLES.PROGRAM_INCHARGE, program: bscs }),
     hod: await ensureUser({ name: 'Dr Sana Malik (HOD CS)', email: mail('hod.cs'), roleCode: ROLES.HOD, department: cs }),
     faculty1: await ensureUser({ name: 'Mr Usman Tariq (Faculty)', email: mail('faculty1'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
     faculty2: await ensureUser({ name: 'Ms Hira Shah (Faculty)', email: mail('faculty2'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
+    // BSSE also gets a Program Incharge and a supervisor, so BSSE students can be assigned and reviewed too.
+    programInchargeSe: await ensureUser({ name: 'Dr Nadia Aslam (Program Incharge BSSE)', email: mail('pi.bsse'), roleCode: ROLES.PROGRAM_INCHARGE, program: bsse }),
+    faculty3: await ensureUser({ name: 'Mr Faisal Iqbal (Faculty BSSE)', email: mail('faculty3'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bsse }),
   };
-  for (const key of ['faculty1', 'faculty2']) {
+  for (const key of ['faculty1', 'faculty2', 'faculty3']) {
     const u = staff[key].user;
-    await FacultyProfile.updateOne({ user: u._id }, { $setOnInsert: { user: u._id, program: bscs._id, department: cs._id, designation: 'Lecturer' } }, { upsert: true });
+    const program = key === 'faculty3' ? bsse : bscs;
+    await FacultyProfile.updateOne({ user: u._id }, { $setOnInsert: { user: u._id, program: program._id, department: program.department, designation: 'Lecturer' } }, { upsert: true });
   }
 
   const studentRows = [
@@ -91,11 +108,14 @@ async function seedDemoData() {
   }
 
   return [
+    ['Internship Incharge', mail('incharge')],
     ['Internship Committee', mail('committee')],
     ['Program Incharge (BSCS)', mail('pi.bscs')],
     ['HOD (CS)', mail('hod.cs')],
     ['Faculty Supervisor 1', mail('faculty1')],
     ['Faculty Supervisor 2', mail('faculty2')],
+    ['Program Incharge (BSSE)', mail('pi.bsse')],
+    ['Faculty Supervisor 3 (BSSE)', mail('faculty3')],
     ...studentRows.map((s) => [`Student ${s.regNo}`, mail(s.local)]),
   ];
 }
@@ -107,7 +127,6 @@ async function main() {
   console.log(`\nDemo accounts (password for all: ${DEMO_PASSWORD})`);
   console.log('--------------------------------------------------');
   rows.forEach(([who, email]) => console.log(`${who.padEnd(26)} ${email}`));
-  console.log('Internship Incharge        the BOOTSTRAP_INCHARGE_EMAIL account from .env (created by npm run seed)\n');
   await disconnectDB();
 }
 

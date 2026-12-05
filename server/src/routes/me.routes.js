@@ -7,7 +7,7 @@ const { ownProfileSchema } = require('../validators/student.validators');
 const studentService = require('../services/studentService');
 const deadlineService = require('../services/deadlineService');
 const ApiError = require('../utils/ApiError');
-const { StudentProfile, FacultyProfile } = require('../models');
+const { StudentProfile, FacultyProfile, SupervisorAssignment } = require('../models');
 const { ROLES } = require('../constants/roles');
 const { profileCompleteness } = require('../utils/profileCompleteness');
 const { uploadSingleFile, filePath, removeFile } = require('../utils/storage');
@@ -32,8 +32,12 @@ const router = express.Router();
 router.get('/', authenticateAllowPasswordChange, anyAuthenticated, async (req, res) => {
   const user = req.user;
   let profile = null;
+  let supervisor;
   if (user.roleCode === ROLES.STUDENT) {
     profile = await StudentProfile.findOne({ user: user._id }).populate('program', 'code name');
+    // The student's primary Faculty Supervisor (null until the Program Incharge assigns one).
+    const assignment = profile && (await SupervisorAssignment.findOne({ student: profile._id, isActive: true }).sort({ type: -1 }).populate('faculty', 'name email'));
+    supervisor = assignment?.faculty ? { name: assignment.faculty.name, email: assignment.faculty.email, type: assignment.type } : null;
   } else if (user.roleCode === ROLES.FACULTY_SUPERVISOR) {
     profile = await FacultyProfile.findOne({ user: user._id }).populate('program', 'code name');
   }
@@ -53,6 +57,7 @@ router.get('/', authenticateAllowPasswordChange, anyAuthenticated, async (req, r
     profile,
     // Students only: drives the completeness bar on the dashboard and profile page.
     completeness: user.roleCode === ROLES.STUDENT ? profileCompleteness(profile) : null,
+    supervisor, // students only; undefined for staff
   });
 });
 
