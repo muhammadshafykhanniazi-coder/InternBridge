@@ -119,7 +119,7 @@ Manual checks:
 2. **Opportunities:** as the student, open Opportunities. You see the 2 demo posts. "Apply on company site" opens example.com in a new tab.
 3. **Program filter:** log in as `fa24-bse-001@...` (BSSE). The "Data Analyst Intern" post is BSCS only, so this student sees only 1 post.
 4. **Documents:** open *Internship intake form*, fill it in, press *Submit for review*. Status becomes "Waiting for review, with Faculty Supervisor".
-5. **Two panels:** log in as `faculty1@...`, approve the intake (API for now, screen in 8b), then as the Incharge approve it again. Log back in as the student: Panel 2 is now active and shows the company.
+5. **Two panels:** log in as `usman.tariq@comsats.edu.pk`, approve the intake (API for now, screen in 8b), then as the Incharge approve it again. Log back in as the student: Panel 2 is now active and shows the company.
 
 Until Step 8b, the Incharge can post an opportunity with curl:
 

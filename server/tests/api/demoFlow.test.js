@@ -41,10 +41,11 @@ beforeEach(async () => {
 });
 
 test.each([
-  ['BSCS', 'pi.bscs', 'faculty1', 'incharge'],
-  ['BSSE', 'pi.bsse', 'faculty3', 'pi'],
+  // Demo staff emails are firstname.lastname@ the staff domain.
+  ['BSCS', 'imran.ali', 'usman.tariq', 'incharge'],
+  ['BSSE', 'nadia.aslam', 'faisal.iqbal', 'pi'],
 ])('a new %s student goes all the way from account creation to interning', async (code, piLocal, facultyLocal, assignedBy) => {
-  const incharge = as(await login(`incharge@${STAFF}`));
+  const incharge = as(await login(`kamran.javed@${STAFF}`));
   const program = await Program.findOne({ code });
 
   // 1. The Incharge creates the account.

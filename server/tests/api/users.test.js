@@ -152,9 +152,9 @@ describe('staff accounts', () => {
     const res = await request(app)
       .post('/api/v1/users/staff')
       .set('Authorization', `Bearer ${inchargeToken}`)
-      .send({ name: 'Dr. Imran', email: 'imran@university.edu.pk', role: 'faculty_supervisor', program: String(world.programs.bsee._id) });
+      .send({ name: 'Dr. Imran', email: 'imran.khan@university.edu.pk', role: 'faculty_supervisor', program: String(world.programs.bsee._id) });
     expect(res.status).toBe(201);
-    const user = await User.findOne({ email: 'imran@university.edu.pk' });
+    const user = await User.findOne({ email: 'imran.khan@university.edu.pk' });
     expect(String(user.department)).toBe(String(world.departments.ee._id));
   });
 
@@ -162,8 +162,23 @@ describe('staff accounts', () => {
     const res = await request(app)
       .post('/api/v1/users/staff')
       .set('Authorization', `Bearer ${inchargeToken}`)
-      .send({ name: 'Dr. HOD', email: 'hod2@university.edu.pk', role: 'hod' });
+      .send({ name: 'Dr. HOD', email: 'second.hod@university.edu.pk', role: 'hod' });
     expect(res.status).toBe(400);
+  });
+
+  test('staff emails must be firstname.lastname@ the staff domain', async () => {
+    const send = (email) =>
+      request(app)
+        .post('/api/v1/users/staff')
+        .set('Authorization', `Bearer ${inchargeToken}`)
+        .send({ name: 'Ayesha Khan', email, role: 'committee' });
+    for (const bad of ['ayesha@university.edu.pk', 'ayesha.khan@gmail.com', 'a_khan@university.edu.pk']) {
+      const res = await send(bad);
+      expect([bad, res.status]).toEqual([bad, 400]);
+      expect(res.body.error.message).toBe('Staff email must look like firstname.lastname@university.edu.pk.');
+    }
+    expect((await send('ayesha.khan@university.edu.pk')).status).toBe(201);
+    expect((await send('ayesha.khan2@university.edu.pk')).status).toBe(201);
   });
 
   test('a site supervisor account cannot be created', async () => {

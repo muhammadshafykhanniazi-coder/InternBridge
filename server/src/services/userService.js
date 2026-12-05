@@ -107,8 +107,20 @@ async function createStudentsBulk(rows, req) {
 }
 
 // Creates any staff account: committee, internship_incharge, program_incharge, hod, faculty_supervisor.
+// Staff emails look like firstname.lastname@comsats.edu.pk (a number may follow when two people
+// share a name, e.g. ali.khan2@...). The domain comes from STAFF_EMAIL_DOMAIN.
+const STAFF_LOCAL_PART = /^[a-z]+(\.[a-z]+)+\d*$/;
+
+function checkStaffEmail(email) {
+  const [local, domain] = email.split('@');
+  if (domain !== env.staffEmailDomain || !STAFF_LOCAL_PART.test(local)) {
+    throw ApiError.badRequest(`Staff email must look like firstname.lastname@${env.staffEmailDomain}.`);
+  }
+}
+
 async function createStaff(data, req) {
   const email = data.email.toLowerCase();
+  checkStaffEmail(email);
   const role = await getRole(data.role);
   let program;
   let department = data.department;
@@ -208,4 +220,4 @@ async function resetPassword(userId, req) {
   return { user, tempPassword };
 }
 
-module.exports = { createStudent, createStudentsBulk, createStaff, listUsers, setStatus, resetPassword };
+module.exports = { checkStaffEmail, createStudent, createStudentsBulk, createStaff, listUsers, setStatus, resetPassword };

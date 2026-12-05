@@ -261,7 +261,7 @@ function StaffForm({ programs, departments, onCreated }) {
     <form onSubmit={submit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="Full name" value={form.name} onChange={set('name')} required />
-        <Input label="Email" type="email" value={form.email} onChange={set('email')} required />
+        <Input label="Email" type="email" placeholder="firstname.lastname@comsats.edu.pk" hint="Staff emails are firstname.lastname@comsats.edu.pk." value={form.email} onChange={set('email')} required />
         <Select label="Role" value={form.role} onChange={set('role')}>
           {STAFF_ROLES.map((r) => (
             <option key={r.code} value={r.code}>

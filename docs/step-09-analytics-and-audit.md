@@ -77,7 +77,7 @@ npm run dev
 
 (Server: nothing new to install. Restart it so the new routes load.)
 
-Log in as `hod.cs@...` (Demo@12345) and open **Analytics** and **Audit log**. Then log in as the Incharge and compare: the Incharge sees all programs.
+Log in as `sana.malik@comsats.edu.pk` (Demo@12345) and open **Analytics** and **Audit log**. Then log in as the Incharge and compare: the Incharge sees all programs.
 
 ## How to test
 
@@ -93,8 +93,8 @@ npm run build
 
 Manual checks:
 
-1. As `hod.cs`, Analytics shows only BSCS and BSSE (the CS department).
-2. As `pi.bscs`, Analytics shows only BSCS.
+1. As `sana.malik` (HOD CS), Analytics shows only BSCS and BSSE (the CS department).
+2. As `imran.ali` (Program Incharge BSCS), Analytics shows only BSCS.
 3. Do something as a student (save the profile). As the Incharge, Audit log → Action `student.profile_updated` shows it with before/after values.
 4. As `faculty1`, the Analytics and Audit log menu items are not there, and opening `/analytics` directly shows the "no permission" page.
 
@@ -111,7 +111,7 @@ Manual checks:
 ## Email format (update)
 
 - Students: `fa24-bcs-080@isbstudent.comsats.edu.pk`, registration number `FA24-BCS-080`. Set by `STUDENT_EMAIL_DOMAINS` in `server/.env`. Student accounts with any other domain are refused.
-- Staff (demo data only): `incharge@comsats.edu.pk`, `pi.bscs@comsats.edu.pk` and so on. Set by `STAFF_EMAIL_DOMAIN`. Staff emails are not domain-checked.
+- Staff: `firstname.lastname@comsats.edu.pk`, for example `kamran.javed@comsats.edu.pk`. Set by `STAFF_EMAIL_DOMAIN`. New staff accounts in any other format are refused. See `docs/demo-accounts.md`.
 - Demo students are now FA24-BCS-001, FA24-BSE-001, FA24-BAI-001 and so on.
 - To clear old demo accounts (for example the old `@university.edu.pk` ones): `npm run db:reset`, then `npm run seed:demo`. This deletes everything in the database, so use it only on your development database. It refuses to run when `NODE_ENV=production`.
 

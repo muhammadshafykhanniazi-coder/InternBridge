@@ -35,9 +35,9 @@ By hand (`npm run dev` in both folders, demo password `Demo@12345`):
 
 1. Student tab, `fa24-bcs-001@isbstudent.comsats.edu.pk`: signs in.
 2. Staff tab, same student email, any role: refused with "Please sign in on the Student tab".
-3. Student tab, `hod.cs@comsats.edu.pk`: refused with "Please sign in on the Staff tab".
-4. Staff tab, role Head of Department, `hod.cs@comsats.edu.pk`: signs in.
-5. Staff tab, role Internship Incharge, `hod.cs@comsats.edu.pk`: refused.
+3. Student tab, `sana.malik@comsats.edu.pk`: refused with "Please sign in on the Staff tab".
+4. Staff tab, role Head of Department, `sana.malik@comsats.edu.pk`: signs in.
+5. Staff tab, role Internship Incharge, `sana.malik@comsats.edu.pk`: refused.
 6. As the Incharge, open **Audit log** and filter by `auth.login_failed`: the refused attempts are listed with the reason.
 
 ## Common errors

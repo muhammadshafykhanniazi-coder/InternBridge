@@ -50,14 +50,14 @@ describe('LoginPage', () => {
     renderWithAuth(<LoginPage />, { auth: fakeAuth({ login }) });
     expect(screen.queryByLabelText('Role')).not.toBeInTheDocument(); // Student tab has no role
     await userEvent.click(screen.getByRole('tab', { name: 'Staff' }));
-    await userEvent.type(screen.getByLabelText('Email'), 'hod.cs@comsats.edu.pk');
+    await userEvent.type(screen.getByLabelText('Email'), 'sana.malik@comsats.edu.pk');
     await userEvent.type(screen.getByLabelText('Password'), 'Demo@12345');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose your role.');
     expect(login).not.toHaveBeenCalled();
     await userEvent.selectOptions(screen.getByLabelText('Role'), 'hod');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(login).toHaveBeenCalledWith('hod.cs@comsats.edu.pk', 'Demo@12345', { portal: 'staff', role: 'hod' });
+    expect(login).toHaveBeenCalledWith('sana.malik@comsats.edu.pk', 'Demo@12345', { portal: 'staff', role: 'hod' });
   });
 
   test('a student account on the Staff tab shows the server message', async () => {
