@@ -34,8 +34,8 @@ export const NAV_ITEMS = [
   { path: '/deadlines', tone: 'bg-orange-500', label: 'Deadlines', icon: CalendarClock, permissions: ['deadlines:manage'] },
   { path: '/users', tone: 'bg-emerald-500', label: 'Users', icon: UserCog, permissions: ['users:manage'] },
   { path: '/marking-policy', tone: 'bg-cyan-600', label: 'Marking policy', icon: SlidersHorizontal, permissions: ['policy:manage'] },
-  { path: '/analytics', tone: 'bg-fuchsia-500', label: 'Analytics', icon: BarChart3, permissions: ['analytics:read'], step: 9 },
-  { path: '/audit', tone: 'bg-slate-500', label: 'Audit log', icon: ScrollText, permissions: ['audit:read'], step: 9 },
+  { path: '/analytics', tone: 'bg-fuchsia-500', label: 'Analytics', icon: BarChart3, permissions: ['analytics:read'] },
+  { path: '/audit', tone: 'bg-slate-500', label: 'Audit log', icon: ScrollText, permissions: ['audit:read'] },
 ];
 
 // The menu items a user may see.

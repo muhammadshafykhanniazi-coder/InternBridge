@@ -19,5 +19,8 @@ router.use('/marks', marking.marksRouter);
 router.use('/site-links', require('./siteLinks.routes'));
 router.use('/site-eval', require('./siteEval.routes'));
 router.use('/opportunities', require('./opportunities.routes'));
+const { analyticsRouter, auditRouter } = require('./analytics.routes');
+router.use('/analytics', analyticsRouter);
+router.use('/audit', auditRouter);
 
 module.exports = router;

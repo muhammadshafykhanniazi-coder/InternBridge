@@ -23,10 +23,12 @@ const env = {
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 10,
   siteLinkDays: Number(process.env.SITE_LINK_DAYS) || 14,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
-  studentEmailDomains: (process.env.STUDENT_EMAIL_DOMAINS || 'university.edu.pk')
+  studentEmailDomains: (process.env.STUDENT_EMAIL_DOMAINS || 'isbstudent.comsats.edu.pk')
     .split(',')
     .map((d) => d.trim().toLowerCase())
     .filter(Boolean),
+  // Domain used for staff accounts in the demo data (staff emails are not domain-checked).
+  staffEmailDomain: (process.env.STAFF_EMAIL_DOMAIN || 'comsats.edu.pk').trim().toLowerCase(),
 };
 
 if (!isTest && env.jwtSecret.length < 32) {

@@ -38,14 +38,14 @@ It prints the logins. The password for all of them is `Demo@12345` (or `DEMO_PAS
 
 | Role | Email |
 | --- | --- |
-| Internship Committee | committee@university.edu.pk |
-| Program Incharge (BSCS) | pi.bscs@university.edu.pk |
-| HOD (CS) | hod.cs@university.edu.pk |
-| Faculty Supervisor 1 (supervises FA22-BCS-001 and 002) | faculty1@university.edu.pk |
-| Faculty Supervisor 2 (no students yet) | faculty2@university.edu.pk |
-| Students | fa22-bcs-001@, fa22-bcs-002@, fa22-bcs-003@, fa22-bse-001@university.edu.pk |
+| Internship Committee | committee@comsats.edu.pk |
+| Program Incharge (BSCS) | pi.bscs@comsats.edu.pk |
+| HOD (CS) | hod.cs@comsats.edu.pk |
+| Faculty Supervisor 1 (supervises FA24-BCS-001 and 002) | faculty1@comsats.edu.pk |
+| Faculty Supervisor 2 (no students yet) | faculty2@comsats.edu.pk |
+| Students | fa24-bcs-001@, fa24-bcs-002@, fa24-bcs-003@, fa24-bse-001@comsats.edu.pk |
 
-The domain follows `STUDENT_EMAIL_DOMAINS` in `.env`. Never run `seed:demo` on a real database.
+Student emails follow `STUDENT_EMAIL_DOMAINS` and staff emails follow `STAFF_EMAIL_DOMAIN` in `.env`. Never run `seed:demo` on a real database.
 
 Open http://localhost:5173 and sign in with the bootstrap Incharge from `server/.env` (`BOOTSTRAP_INCHARGE_EMAIL` / `BOOTSTRAP_INCHARGE_PASSWORD`). You will be asked to choose a new password first.
 

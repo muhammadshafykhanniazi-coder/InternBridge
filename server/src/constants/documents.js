@@ -29,7 +29,9 @@ const STAGE_REVIEWERS = Object.freeze({
 const SUBMISSION_STATUSES = Object.freeze(['draft', 'submitted', 'changes_requested', 'approved', 'rejected']);
 
 // Statuses in which the student may still edit (if the deadline allows).
-const EDITABLE_STATUSES = Object.freeze(['draft', 'changes_requested']);
+// "rejected" is included so a student is never stuck: they fix the document (or enter a new
+// company in the intake form) and submit again, which starts the approval chain from the beginning.
+const EDITABLE_STATUSES = Object.freeze(['draft', 'changes_requested', 'rejected']);
 
 const MAX_WEEKS = 20;
 

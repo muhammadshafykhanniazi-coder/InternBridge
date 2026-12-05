@@ -23,9 +23,8 @@ describe('menu built from permissions', () => {
     NAV_ITEMS.flatMap((i) => i.permissions).forEach((p) => expect(p).toMatch(/^[a-z_]+:[a-z_]+$/));
   });
 
-  test('every page that is not built yet says which step brings it', () => {
-    // Only the Step 9 pages (analytics, audit log) are still to come.
-    expect(NAV_ITEMS.filter((i) => i.step).map((i) => i.path)).toEqual(['/analytics', '/audit']);
+  test('every menu page is built now (no "arrives in Step N" left)', () => {
+    expect(NAV_ITEMS.filter((i) => i.step)).toEqual([]);
   });
 });
 

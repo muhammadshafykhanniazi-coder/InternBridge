@@ -12,13 +12,13 @@ beforeEach(clearDB);
 test('every demo account can log in, and running it twice changes nothing', async () => {
   const rows = await seedDemoData();
   await seedDemoData(); // second run must not fail or duplicate
-  expect(rows).toHaveLength(12);
+  expect(rows).toHaveLength(28);
   for (const [, email] of rows) {
     const res = await request(app).post('/api/v1/auth/login').send({ email, password: DEMO_PASSWORD });
     expect([email, res.status]).toEqual([email, 200]);
     expect(res.body.mustChangePassword).toBe(false);
   }
-  expect(await SupervisorAssignment.countDocuments({ isActive: true })).toBe(2);
+  expect(await SupervisorAssignment.countDocuments({ isActive: true })).toBe(9);
   expect(await Opportunity.countDocuments()).toBe(2);
 });
 
@@ -34,13 +34,25 @@ test('running it again resets a demo account whose password was changed', async 
   expect(res.body.mustChangePassword).toBe(false);
 });
 
-test('scope works on demo data: faculty1 sees two students, the Program Incharge sees the three BSCS students', async () => {
+test('demo activity gives the dashboards something to show, and only once', async () => {
+  const { Submission, Result, StudentProfile } = require('../../src/models');
+  await seedDemoData();
+  const first = await Submission.countDocuments();
+  await seedDemoData();
+  expect(await Submission.countDocuments()).toBe(first); // second run adds nothing
+  expect(await StudentProfile.countDocuments({ internshipStatus: 'interning' })).toBe(6);
+  expect(await Result.countDocuments({ complete: true })).toBe(4);
+  expect(await Result.countDocuments({ released: true })).toBe(3);
+  expect(await Submission.countDocuments({ status: 'submitted' })).toBe(5);
+});
+
+test('scope works on demo data: faculty1 sees two students, the Program Incharge sees the five BSCS students', async () => {
   const rows = Object.fromEntries((await seedDemoData()).map(([who, email]) => [who, email]));
   const login = async (email) => (await request(app).post('/api/v1/auth/login').send({ email, password: DEMO_PASSWORD })).body.token;
   const faculty = await login(rows['Faculty Supervisor 1']);
   const pi = await login(rows['Program Incharge (BSCS)']);
   expect((await request(app).get('/api/v1/students').set('Authorization', `Bearer ${faculty}`)).body.total).toBe(2);
-  expect((await request(app).get('/api/v1/students').set('Authorization', `Bearer ${pi}`)).body.total).toBe(3);
+  expect((await request(app).get('/api/v1/students').set('Authorization', `Bearer ${pi}`)).body.total).toBe(5);
   // The demo Incharge can open the Users screen (users:manage).
   const incharge = await login(rows['Internship Incharge']);
   expect((await request(app).get('/api/v1/users').set('Authorization', `Bearer ${incharge}`)).status).toBe(200);

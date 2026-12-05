@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "seed": "node src/seed/seed.js",
     "seed:demo": "node src/seed/seedDemo.js",
+    "db:reset": "node src/seed/resetDb.js",
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
     "test:unit": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --selectProjects unit",
     "test:api": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --selectProjects api --runInBand",

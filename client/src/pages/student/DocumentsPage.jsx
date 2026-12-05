@@ -130,6 +130,9 @@ function Editor({ doc, submission, weekNo, deadline, onChanged }) {
         {doc.help} Approved by: {doc.chain.join(', then ')}.
       </p>
       {locked && <Alert tone="warning">The deadline has passed, so this document is view only. Ask the Internship Incharge for an extension.</Alert>}
+      {!locked && submission?.status === 'rejected' && (
+        <Alert tone="warning">This document was rejected. Read the comment below, fix it (for an intake form you can enter a different company), then submit again.</Alert>
+      )}
       {!locked && submission && !EDITABLE.includes(submission.status) && (
         <Alert tone="info">This document is {STATUS[submission.status].label.toLowerCase()} and cannot be edited now.</Alert>
       )}

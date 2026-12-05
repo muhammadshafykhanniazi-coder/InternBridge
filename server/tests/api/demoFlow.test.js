@@ -10,6 +10,7 @@ const { Program } = require('../../src/models');
 
 const app = createApp();
 const DOMAIN = env.studentEmailDomains[0];
+const STAFF = env.staffEmailDomain;
 const login = async (email, password = DEMO_PASSWORD) => {
   const res = await request(app).post('/api/v1/auth/login').send({ email, password });
   expect([email, res.status]).toEqual([email, 200]);
@@ -42,12 +43,12 @@ test.each([
   ['BSCS', 'pi.bscs', 'faculty1'],
   ['BSSE', 'pi.bsse', 'faculty3'],
 ])('a new %s student goes all the way from account creation to interning', async (code, piLocal, facultyLocal) => {
-  const incharge = as(await login(`incharge@${DOMAIN}`));
+  const incharge = as(await login(`incharge@${STAFF}`));
   const program = await Program.findOne({ code });
 
   // 1. The Incharge creates the account.
-  const email = `fa22-${code.toLowerCase()}-099@${DOMAIN}`;
-  const created = await incharge.post('/api/v1/users/students', { name: 'New Student', email, regNo: `FA22-${code}-099`, program: String(program._id), semester: 7 });
+  const email = `fa24-${code.toLowerCase()}-099@${DOMAIN}`;
+  const created = await incharge.post('/api/v1/users/students', { name: 'New Student', email, regNo: `FA24-${code}-099`, program: String(program._id), semester: 7 });
   expect(created.status).toBe(201);
 
   // 2. The student logs in with the temporary password and must change it first.
@@ -64,19 +65,19 @@ test.each([
   expect((await student.post(`/api/v1/submissions/${id}/submit`)).body.error.code).toBe('NO_SUPERVISOR');
 
   // 4. The Program Incharge sees the student in "without a supervisor" and assigns the program's supervisor.
-  const pi = as(await login(`${piLocal}@${DOMAIN}`));
+  const pi = as(await login(`${piLocal}@${STAFF}`));
   const unassigned = await pi.get('/api/v1/assignments/unassigned?limit=100');
-  const row = unassigned.body.items.find((s) => s.regNo === `FA22-${code}-099`);
+  const row = unassigned.body.items.find((s) => s.regNo === `FA24-${code}-099`);
   expect(row).toBeDefined();
   const faculty = await pi.get('/api/v1/faculty?limit=100');
-  const supervisor = faculty.body.items.find((f) => f.user.email === `${facultyLocal}@${DOMAIN}`);
+  const supervisor = faculty.body.items.find((f) => f.user.email === `${facultyLocal}@${STAFF}`);
   expect(supervisor).toBeDefined();
   expect((await pi.post('/api/v1/assignments', { facultyId: supervisor._id, studentIds: [row._id], type: 'primary' })).status).toBe(201);
-  expect((await student.get('/api/v1/me')).body.supervisor.email).toBe(`${facultyLocal}@${DOMAIN}`);
+  expect((await student.get('/api/v1/me')).body.supervisor.email).toBe(`${facultyLocal}@${STAFF}`);
 
   // 5. Now the student can submit, and it lands in the supervisor's queue.
   expect((await student.post(`/api/v1/submissions/${id}/submit`)).status).toBe(200);
-  const fac = as(await login(`${facultyLocal}@${DOMAIN}`));
+  const fac = as(await login(`${facultyLocal}@${STAFF}`));
   const queue = await fac.get('/api/v1/submissions?awaiting=me&limit=100');
   expect(queue.body.items.map((s) => s._id)).toContain(id);
   expect((await fac.post(`/api/v1/submissions/${id}/review`, { decision: 'approve' })).status).toBe(200);

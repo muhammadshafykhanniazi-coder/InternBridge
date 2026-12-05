@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
+import { Spinner } from './components/ui/Spinner.jsx';
 import ProtectedRoute from './auth/ProtectedRoute.jsx';
 import AppShell from './layouts/AppShell.jsx';
 import { NAV_ITEMS } from './config/navigation.js';
@@ -15,6 +17,9 @@ import AssignmentsPage from './pages/staff/AssignmentsPage.jsx';
 import DeadlinesPage from './pages/staff/DeadlinesPage.jsx';
 import MarksPage from './pages/staff/MarksPage.jsx';
 import MarkingPolicyPage from './pages/staff/MarkingPolicyPage.jsx';
+// The charts library is big, so the analytics page is only downloaded when someone opens it.
+const AnalyticsPage = lazy(() => import('./pages/staff/AnalyticsPage.jsx'));
+import AuditLogPage from './pages/staff/AuditLogPage.jsx';
 import ComingSoonPage from './pages/ComingSoonPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import SiteEvaluationPage from './pages/site/SiteEvaluationPage.jsx';
@@ -32,6 +37,8 @@ const PAGES = {
   '/deadlines': DeadlinesPage,
   '/users': UsersPage,
   '/marking-policy': MarkingPolicyPage,
+  '/analytics': AnalyticsPage,
+  '/audit': AuditLogPage,
 };
 
 export default function App() {
@@ -53,7 +60,13 @@ export default function App() {
             const Page = PAGES[item.path];
             return (
               <Route key={item.path} element={<ProtectedRoute permissions={item.permissions} />}>
-                <Route path={item.path} element={Page ? <Page /> : <ComingSoonPage title={item.label} step={item.step} />} />
+                <Route path={item.path} element={Page ? (
+                    <Suspense fallback={<Spinner />}>
+                      <Page />
+                    </Suspense>
+                  ) : (
+                    <ComingSoonPage title={item.label} step={item.step} />
+                  )} />
               </Route>
             );
           })}

@@ -156,7 +156,7 @@ async function review(submission, user, { decision, comment }, req) {
 
   // A fully approved intake form means the student is now doing an internship (dashboard panel, Step 8).
   if (submission.docType === 'intake' && submission.status === 'approved') {
-    await StudentProfile.updateOne({ _id: submission.student }, { internshipStatus: 'interning' });
+    await StudentProfile.updateOne({ _id: submission.student._id ?? submission.student }, { internshipStatus: 'interning' });
   }
 
   await logAudit({

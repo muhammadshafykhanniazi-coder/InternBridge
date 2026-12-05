@@ -13,7 +13,7 @@ async function main() {
 
   const incharge = await seedBootstrapIncharge({
     name: process.env.BOOTSTRAP_INCHARGE_NAME || 'Internship Incharge',
-    email: process.env.BOOTSTRAP_INCHARGE_EMAIL || 'incharge@university.edu.pk',
+    email: process.env.BOOTSTRAP_INCHARGE_EMAIL || 'incharge@comsats.edu.pk',
     password: process.env.BOOTSTRAP_INCHARGE_PASSWORD || 'ChangeMe@12345',
   });
   console.log(

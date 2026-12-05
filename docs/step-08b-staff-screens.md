@@ -20,10 +20,20 @@ When the Incharge creates an account or resets a password, the server sends back
 
 ## Bulk upload format
 
+**Excel or CSV.** On **Users → Bulk upload**, choose an Excel workbook (`.xlsx`) or a `.csv` file. **Download Excel template** gives you a ready file with the right headers. A filled example with 10 students (one per program) is in `docs/samples/students-sample.xlsx`; use it in the demo.
+
+- With a header row, columns are matched **by name**, so their order does not matter (`Reg No`, `regNo` and `regno` all work).
+- Problems found in the file (unknown program, missing field, semester not a number) are listed by **Excel row number** before anything is sent.
+- After sending, failed rows (for example "email is already in use") are listed by row number, and **Download error report** saves them as a CSV. **Download temporary passwords** saves the new accounts.
+- Emails must use your student email domain (`STUDENT_EMAIL_DOMAINS` in `server/.env`; the sample uses `isbstudent.comsats.edu.pk`). If yours is different, change the emails in the sample first.
+- The Excel reader (`read-excel-file`) is only downloaded when you pick an `.xlsx` file. `npm run excel:templates` (in `client`) rebuilds the template and the sample.
+
+CSV example:
+
 ```
 name,email,regNo,program,semester,section
-Ali Raza,fa22-bcs-010@cuiatd.edu.pk,FA22-BCS-010,BSCS,7,A
-"Khan, Sara",fa22-bse-011@cuiatd.edu.pk,FA22-BSE-011,BSSE,7,
+Ali Raza,fa24-bcs-010@cuiatd.edu.pk,FA24-BCS-010,BSCS,7,A
+"Khan, Sara",fa24-bse-011@cuiatd.edu.pk,FA24-BSE-011,BSSE,7,
 ```
 
 - `program` is the program **code**. The browser turns it into the program id.

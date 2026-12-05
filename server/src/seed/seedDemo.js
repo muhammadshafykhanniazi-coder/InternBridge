@@ -8,10 +8,21 @@ const { Role, User, Department, Program, StudentProfile, FacultyProfile, Committ
 const { ROLES } = require('../constants/roles');
 const { hashPassword } = require('../utils/password');
 const { seedPermissionsAndRoles, seedDemoAcademics } = require('./seedCore');
+const { seedDemoActivity } = require('./demoActivity');
 
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'Demo@12345';
-const DOMAIN = env.studentEmailDomains[0] || 'university.edu.pk';
+const DOMAIN = env.studentEmailDomains[0] || 'isbstudent.comsats.edu.pk';
+const STAFF_DOMAIN = env.staffEmailDomain;
+// Students: fa24-bcs-001@isbstudent.comsats.edu.pk. Staff: incharge@comsats.edu.pk.
 const mail = (local) => `${local}@${DOMAIN}`;
+const staffMail = (local) => `${local}@${STAFF_DOMAIN}`;
+
+// The newer programs. Names of people are made up.
+const EXTRA_PROGRAMS = [
+  { code: 'BAI', pi: 'Dr Saima Rehman (Program Incharge BAI)', faculty: 'Mr Adeel Shah (Faculty BAI)', facultyLocal: 'faculty.bai', students: ['Ahmed Nawaz', 'Fatima Zahid'] },
+  { code: 'BDS', pi: 'Dr Omer Farooq (Program Incharge BDS)', faculty: 'Ms Sana Javed (Faculty BDS)', facultyLocal: 'faculty.bds', students: ['Hassan Ali', 'Mehwish Akram'] },
+  { code: 'BCT', pi: 'Dr Bilal Haider (Program Incharge BCT)', faculty: 'Mr Waqas Ahmed (Faculty BCT)', facultyLocal: 'faculty.bct', students: ['Noman Tariq', 'Iqra Saleem'] },
+];
 
 async function ensureUser({ name, email, roleCode, program, department }) {
   const existing = await User.findOne({ email });
@@ -52,15 +63,15 @@ async function seedDemoData() {
 
   const staff = {
     // A demo Internship Incharge (the admin role), so the Users, Deadlines and Marking policy screens can be tried.
-    incharge: await ensureUser({ name: 'Dr Kamran Javed (Internship Incharge)', email: mail('incharge'), roleCode: ROLES.INTERNSHIP_INCHARGE }),
-    committee: await ensureUser({ name: 'Ayesha Khan (Committee)', email: mail('committee'), roleCode: ROLES.COMMITTEE }),
-    programIncharge: await ensureUser({ name: 'Dr Imran Ali (Program Incharge BSCS)', email: mail('pi.bscs'), roleCode: ROLES.PROGRAM_INCHARGE, program: bscs }),
-    hod: await ensureUser({ name: 'Dr Sana Malik (HOD CS)', email: mail('hod.cs'), roleCode: ROLES.HOD, department: cs }),
-    faculty1: await ensureUser({ name: 'Mr Usman Tariq (Faculty)', email: mail('faculty1'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
-    faculty2: await ensureUser({ name: 'Ms Hira Shah (Faculty)', email: mail('faculty2'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
+    incharge: await ensureUser({ name: 'Dr Kamran Javed (Internship Incharge)', email: staffMail('incharge'), roleCode: ROLES.INTERNSHIP_INCHARGE }),
+    committee: await ensureUser({ name: 'Ayesha Khan (Committee)', email: staffMail('committee'), roleCode: ROLES.COMMITTEE }),
+    programIncharge: await ensureUser({ name: 'Dr Imran Ali (Program Incharge BSCS)', email: staffMail('pi.bscs'), roleCode: ROLES.PROGRAM_INCHARGE, program: bscs }),
+    hod: await ensureUser({ name: 'Dr Sana Malik (HOD CS)', email: staffMail('hod.cs'), roleCode: ROLES.HOD, department: cs }),
+    faculty1: await ensureUser({ name: 'Mr Usman Tariq (Faculty)', email: staffMail('faculty1'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
+    faculty2: await ensureUser({ name: 'Ms Hira Shah (Faculty)', email: staffMail('faculty2'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
     // BSSE also gets a Program Incharge and a supervisor, so BSSE students can be assigned and reviewed too.
-    programInchargeSe: await ensureUser({ name: 'Dr Nadia Aslam (Program Incharge BSSE)', email: mail('pi.bsse'), roleCode: ROLES.PROGRAM_INCHARGE, program: bsse }),
-    faculty3: await ensureUser({ name: 'Mr Faisal Iqbal (Faculty BSSE)', email: mail('faculty3'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bsse }),
+    programInchargeSe: await ensureUser({ name: 'Dr Nadia Aslam (Program Incharge BSSE)', email: staffMail('pi.bsse'), roleCode: ROLES.PROGRAM_INCHARGE, program: bsse }),
+    faculty3: await ensureUser({ name: 'Mr Faisal Iqbal (Faculty BSSE)', email: staffMail('faculty3'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bsse }),
   };
   for (const key of ['faculty1', 'faculty2', 'faculty3']) {
     const u = staff[key].user;
@@ -69,10 +80,14 @@ async function seedDemoData() {
   }
 
   const studentRows = [
-    { name: 'Ali Raza', local: 'fa22-bcs-001', regNo: 'FA22-BCS-001', program: bscs, section: 'A' },
-    { name: 'Hina Tariq', local: 'fa22-bcs-002', regNo: 'FA22-BCS-002', program: bscs, section: 'A' },
-    { name: 'Bilal Ahmed', local: 'fa22-bcs-003', regNo: 'FA22-BCS-003', program: bscs, section: 'B' },
-    { name: 'Zara Noor', local: 'fa22-bse-001', regNo: 'FA22-BSE-001', program: bsse, section: 'A' },
+    { name: 'Ali Raza', local: 'fa24-bcs-001', regNo: 'FA24-BCS-001', program: bscs, section: 'A' },
+    { name: 'Hina Tariq', local: 'fa24-bcs-002', regNo: 'FA24-BCS-002', program: bscs, section: 'A' },
+    { name: 'Bilal Ahmed', local: 'fa24-bcs-003', regNo: 'FA24-BCS-003', program: bscs, section: 'B' },
+    { name: 'Zara Noor', local: 'fa24-bse-001', regNo: 'FA24-BSE-001', program: bsse, section: 'A' },
+    { name: 'Usama Khalid', local: 'fa24-bcs-004', regNo: 'FA24-BCS-004', program: bscs, section: 'B' },
+    { name: 'Maryam Iqbal', local: 'fa24-bcs-005', regNo: 'FA24-BCS-005', program: bscs, section: 'B' },
+    { name: 'Hamza Rauf', local: 'fa24-bse-002', regNo: 'FA24-BSE-002', program: bsse, section: 'A' },
+    { name: 'Ayesha Siddiqui', local: 'fa24-bse-003', regNo: 'FA24-BSE-003', program: bsse, section: 'A' },
   ];
   const students = [];
   for (const s of studentRows) {
@@ -85,18 +100,49 @@ async function seedDemoData() {
     students.push(profile);
   }
 
-  // The committee covers both programs.
+  // BAI, BDS and BCT: each gets a Program Incharge, a Faculty Supervisor and two students.
+  const extra = [];
+  for (const x of EXTRA_PROGRAMS) {
+    const program = await Program.findOne({ code: x.code });
+    const pi = await ensureUser({ name: x.pi, email: staffMail(`pi.${x.code.toLowerCase()}`), roleCode: ROLES.PROGRAM_INCHARGE, program });
+    const faculty = await ensureUser({ name: x.faculty, email: staffMail(x.facultyLocal), roleCode: ROLES.FACULTY_SUPERVISOR, program });
+    await FacultyProfile.updateOne({ user: faculty.user._id }, { $setOnInsert: { user: faculty.user._id, program: program._id, department: program.department, designation: 'Lecturer' } }, { upsert: true });
+    const profiles = [];
+    for (const [i, name] of x.students.entries()) {
+      const regNo = `FA24-${x.code}-00${i + 1}`;
+      const { user } = await ensureUser({ name, email: mail(regNo.toLowerCase()), roleCode: ROLES.STUDENT, program });
+      profiles.push(
+        await StudentProfile.findOneAndUpdate(
+          { user: user._id },
+          { $setOnInsert: { user: user._id, regNo, program: program._id, department: program.department, semester: 7, section: 'A' } },
+          { upsert: true, returnDocument: 'after' }
+        )
+      );
+    }
+    students.push(...profiles);
+    extra.push({ x, program, pi: pi.user, faculty: faculty.user, students: profiles });
+  }
+
+  // The committee covers every demo program.
+  const allPrograms = await Program.find({ code: { $in: ['BSCS', 'BSSE', ...EXTRA_PROGRAMS.map((x) => x.code)] } }).distinct('_id');
   await Committee.updateOne(
     { name: 'CS Internship Committee' },
-    { $setOnInsert: { name: 'CS Internship Committee', programs: [bscs._id, bsse._id] }, $addToSet: { members: staff.committee.user._id } },
+    { $setOnInsert: { name: 'CS Internship Committee' }, $addToSet: { members: staff.committee.user._id, programs: { $each: allPrograms } } },
     { upsert: true }
   );
 
-  // Faculty 1 supervises the first two BSCS students. The third is left unassigned on purpose.
-  for (const profile of students.slice(0, 2)) {
-    const has = await SupervisorAssignment.exists({ student: profile._id, isActive: true, type: 'primary' });
-    if (!has) await SupervisorAssignment.create({ student: profile._id, faculty: staff.faculty1.user._id, assignedBy: staff.programIncharge.user._id, reason: 'Demo data' });
-  }
+  // Supervisors, documents, reviews and marks for most students (see demoActivity.js).
+  // FA24-BCS-003 and FA24-BSE-001 stay without a supervisor on purpose.
+  await seedDemoActivity(students, {
+    faculty1: staff.faculty1.user,
+    faculty2: staff.faculty2.user,
+    faculty3: staff.faculty3.user,
+    incharge: staff.incharge.user,
+    committee: staff.committee.user,
+    programIncharge: staff.programIncharge.user,
+    programInchargeSe: staff.programInchargeSe.user,
+    extra,
+  });
 
   // Two sample posts on the opportunities board (example.com links, no real companies).
   const samples = [
@@ -108,15 +154,20 @@ async function seedDemoData() {
   }
 
   return [
-    ['Internship Incharge', mail('incharge')],
-    ['Internship Committee', mail('committee')],
-    ['Program Incharge (BSCS)', mail('pi.bscs')],
-    ['HOD (CS)', mail('hod.cs')],
-    ['Faculty Supervisor 1', mail('faculty1')],
-    ['Faculty Supervisor 2', mail('faculty2')],
-    ['Program Incharge (BSSE)', mail('pi.bsse')],
-    ['Faculty Supervisor 3 (BSSE)', mail('faculty3')],
+    ['Internship Incharge', staffMail('incharge')],
+    ['Internship Committee', staffMail('committee')],
+    ['Program Incharge (BSCS)', staffMail('pi.bscs')],
+    ['HOD (CS)', staffMail('hod.cs')],
+    ['Faculty Supervisor 1', staffMail('faculty1')],
+    ['Faculty Supervisor 2', staffMail('faculty2')],
+    ['Program Incharge (BSSE)', staffMail('pi.bsse')],
+    ['Faculty Supervisor 3 (BSSE)', staffMail('faculty3')],
+    ...EXTRA_PROGRAMS.flatMap((x) => [
+      [`Program Incharge (${x.code})`, staffMail(`pi.${x.code.toLowerCase()}`)],
+      [`Faculty Supervisor (${x.code})`, staffMail(x.facultyLocal)],
+    ]),
     ...studentRows.map((s) => [`Student ${s.regNo}`, mail(s.local)]),
+    ...EXTRA_PROGRAMS.flatMap((x) => x.students.map((_, i) => [`Student FA24-${x.code}-00${i + 1}`, mail(`fa24-${x.code.toLowerCase()}-00${i + 1}`)])),
   ];
 }
 

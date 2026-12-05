@@ -41,7 +41,7 @@ async function seedBootstrapIncharge({ name, email, password }) {
   return { created: true, email: user.email };
 }
 
-// One department and two programs so there is something to pick in forms.
+// One department and five programs so there is something to pick in forms.
 async function seedDemoAcademics() {
   const dept = await Department.findOneAndUpdate(
     { code: 'CS' },
@@ -51,6 +51,9 @@ async function seedDemoAcademics() {
   for (const p of [
     { code: 'BSCS', name: 'BS Computer Science' },
     { code: 'BSSE', name: 'BS Software Engineering' },
+    { code: 'BAI', name: 'BS Artificial Intelligence' },
+    { code: 'BDS', name: 'BS Data Science' },
+    { code: 'BCT', name: 'BS Cyber Technology' }, // name is a guess: rename it in the database if your campus uses another
   ]) {
     await Program.updateOne({ code: p.code }, { $setOnInsert: { ...p, department: dept._id } }, { upsert: true });
   }

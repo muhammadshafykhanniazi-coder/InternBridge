@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { CheckCircle2, FileText, RotateCcw, XCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, ClipboardCheck, FileText, RotateCcw, XCircle } from 'lucide-react';
 import { api, errorMessage } from '../../api/client.js';
 import { useFetch } from '../../hooks/useFetch.js';
 import { openProtectedFile } from '../../hooks/useBlobUrl.js';
@@ -112,26 +112,47 @@ export default function ReviewQueuePage() {
   const [selectedId, setSelectedId] = useState(null);
   const items = data?.items ?? [];
   const selected = items.find((s) => s._id === selectedId);
+  const panel = useRef(null);
+  // On a narrow screen the decision panel is below the table, so bring it into view.
+  useEffect(() => {
+    if (selectedId) panel.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [selectedId]);
 
   const columns = [
     { key: 'student', label: 'Student', render: (s) => <span className="font-medium text-white">{s.student?.user?.name}</span> },
     { key: 'regNo', label: 'Reg. no.', render: (s) => <span className="font-mono text-xs">{s.student?.regNo}</span> },
     { key: 'doc', label: 'Document', render: docLabel },
     { key: 'submittedAt', label: 'Submitted', render: (s) => (s.submittedAt ? new Date(s.submittedAt).toLocaleDateString() : '–') },
+    {
+      key: 'open',
+      label: '',
+      className: 'text-right',
+      render: (s) => (
+        <Button className="px-3 py-1.5 text-xs" onClick={() => setSelectedId(s._id)}>
+          <ClipboardCheck className="h-3.5 w-3.5" /> Review
+        </Button>
+      ),
+    },
   ];
 
   return (
     <>
-      <PageHeader eyebrow="Reviews" title="Review queue" subtitle="Documents waiting for your decision, oldest first. Intake forms and agreements reach the office only after the Faculty Supervisor approves them." chip={data ? items.length : null} />
+      <PageHeader eyebrow="Reviews" title="Review queue" subtitle="Documents waiting for your decision, oldest first. Press Review to open one and Approve, Request changes or Reject." chip={data ? items.length : null} />
       <Alert tone="error">{error}</Alert>
       {loading && !data ? (
         <Spinner />
       ) : (
         <div className="grid gap-6 lg:grid-cols-5">
           <div className="lg:col-span-3">
-            <DataTable columns={columns} rows={items} empty="Nothing is waiting for you." onRowClick={(s) => setSelectedId(s._id)} selectedKey={selectedId} />
+            <DataTable
+              columns={columns}
+              rows={items}
+              empty="Nothing is waiting for you. A student's document comes here only after they press Submit for review; intake forms and agreements reach the office after the Faculty Supervisor approves them."
+              onRowClick={(s) => setSelectedId(s._id)}
+              selectedKey={selectedId}
+            />
           </div>
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2" ref={panel}>
             {selected ? (
               <ReviewPanel
                 key={selected._id}
@@ -142,7 +163,7 @@ export default function ReviewQueuePage() {
                 }}
               />
             ) : (
-              <Card className="p-6 text-sm text-muted">Choose a document on the left to review it.</Card>
+              <Card className="p-6 text-sm text-muted">Press Review on a document to see it here with the Approve, Request changes and Reject buttons.</Card>
             )}
           </div>
         </div>

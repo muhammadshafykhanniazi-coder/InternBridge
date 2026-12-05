@@ -9,6 +9,8 @@ import Alert from '../components/ui/Alert.jsx';
 import Logo from '../components/Logo.jsx';
 import { BRAND } from '../config/brand.js';
 
+const CAMPUS_PHOTO = '/campus.jpg';
+
 // The tabs only change the wording: everyone signs in the same way, and the server
 // decides the role from the account.
 const TABS = {
@@ -62,15 +64,18 @@ export default function LoginPage() {
     <div className="grid min-h-screen bg-ink-950 lg:grid-cols-[1.15fr_1fr]">
       {/* Left: big headline panel */}
       <div className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-10">
+        {/* Campus photo (public/campus.jpg, supplied by the project owner). Replace the file to change it. */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#1b3a6b] via-[#14285a] to-ink-950" />
-        <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:48px_48px]" />
-        <div className="absolute -bottom-40 -left-24 h-[28rem] w-[28rem] rounded-full bg-accent/25 blur-3xl" />
+        <img src={CAMPUS_PHOTO} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-[30%_100%]" />
+        {/* Dark overlay so the white headline stays readable on any photo */}
+        <div className="absolute inset-0 bg-gradient-to-b from-ink-950/40 via-transparent to-ink-950/85" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink-950/50 to-transparent" />
         <div className="relative">
           <Logo size="lg" />
         </div>
         <div className="relative">
-          <h2 className="text-[5.5rem] font-extrabold leading-none tracking-tight text-white">Internship</h2>
-          <p className="mt-2 text-4xl font-medium text-slate-100">Portal</p>
+          <h2 className="text-[5.5rem] font-extrabold leading-none tracking-tight text-white drop-shadow-lg">Islamabad</h2>
+          <p className="mt-2 text-4xl font-medium text-slate-100 drop-shadow">Internship Portal</p>
           <p className="mt-6 max-w-md text-lg text-slate-200">
             Placements, documents, approvals and marks for students, supervisors and the internship office.
           </p>
@@ -114,6 +119,7 @@ export default function LoginPage() {
               type="email"
               autoComplete="email"
               required
+              placeholder={tab === 'student' ? 'fa24-bcs-080@isbstudent.comsats.edu.pk' : 'name@comsats.edu.pk'}
               hint="Your university email address."
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}

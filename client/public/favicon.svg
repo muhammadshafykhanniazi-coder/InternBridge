@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M8 20c4-8 12-8 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="8" cy="21" r="2.5" fill="#fff"/><circle cx="24" cy="21" r="2.5" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    path { stroke: #1b1f4b; }
+    @media (prefers-color-scheme: dark) { path { stroke: #e8eaff; } }
+  </style>
+  <!-- "CU" monogram: a squared C and U drawn with thick strokes -->
+  <path d="M14 9H6.5Q4 9 4 11.5V20.5Q4 23 6.5 23H14" fill="none" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="round"/>
+  <path d="M18 8V20.5Q18 23 20.5 23H25.5Q28 23 28 20.5V8" fill="none" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="round"/>
+</svg>
