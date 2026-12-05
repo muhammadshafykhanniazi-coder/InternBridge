@@ -134,16 +134,20 @@ export default function AssignmentsPage() {
       <PageHeader
         eyebrow="Supervision"
         title="Supervisor assignments"
-        subtitle={canManage ? 'Pick students without a supervisor, choose a Faculty Supervisor, and assign.' : 'Who supervises whom. Only the Program Incharge can change this.'}
-        chip={unassigned.data ? `${unassigned.data.total} without supervisor` : null}
+        subtitle={
+          canManage
+            ? 'Students appear here once the Internship Incharge approves their internship registration. Pick them, choose a Faculty Supervisor, and assign.'
+            : 'Who supervises whom. Only the Internship Incharge and Program Incharge can change this.'
+        }
+        chip={unassigned.data ? `${unassigned.data.total} ready for a supervisor` : null}
       />
       <Alert tone={message?.tone}>{message?.text}</Alert>
       <Alert tone="error">{unassigned.error || active.error}</Alert>
 
       <div className="mt-4 grid gap-6 xl:grid-cols-2">
         <section className="space-y-3">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Students without a supervisor</h2>
-          <DataTable columns={unassignedCols} rows={unassigned.data?.items ?? []} empty="Every student has a supervisor." />
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Approved, ready for a supervisor</h2>
+          <DataTable columns={unassignedCols} rows={unassigned.data?.items ?? []} empty="Nobody is waiting. Students show up here after the Internship Incharge approves their registration form." />
           {canManage && (
             <Card className="grid gap-4 p-4 sm:grid-cols-3 sm:items-end">
               <FacultySelect label="Supervisor" faculty={facultyList} value={facultyId} onChange={setFacultyId} />

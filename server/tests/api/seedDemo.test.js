@@ -18,7 +18,7 @@ test('every demo account can log in, and running it twice changes nothing', asyn
     expect([email, res.status]).toEqual([email, 200]);
     expect(res.body.mustChangePassword).toBe(false);
   }
-  expect(await SupervisorAssignment.countDocuments({ isActive: true })).toBe(9);
+  expect(await SupervisorAssignment.countDocuments({ isActive: true })).toBe(6); // BCS-005, BSE-003 and BDS-001 wait for a supervisor
   expect(await Opportunity.countDocuments()).toBe(2);
 });
 
@@ -40,10 +40,10 @@ test('demo activity gives the dashboards something to show, and only once', asyn
   const first = await Submission.countDocuments();
   await seedDemoData();
   expect(await Submission.countDocuments()).toBe(first); // second run adds nothing
-  expect(await StudentProfile.countDocuments({ internshipStatus: 'interning' })).toBe(6);
+  expect(await StudentProfile.countDocuments({ internshipStatus: 'interning' })).toBe(7);
   expect(await Result.countDocuments({ complete: true })).toBe(4);
   expect(await Result.countDocuments({ released: true })).toBe(3);
-  expect(await Submission.countDocuments({ status: 'submitted' })).toBe(5);
+  expect(await Submission.countDocuments({ status: 'submitted' })).toBe(4);
 });
 
 test('scope works on demo data: faculty1 sees two students, the Program Incharge sees the five BSCS students', async () => {

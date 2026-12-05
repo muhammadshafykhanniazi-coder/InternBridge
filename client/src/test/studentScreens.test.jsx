@@ -55,7 +55,7 @@ describe('Student dashboard', () => {
     const seeking = screen.getByText('Looking for an internship', { selector: 'h2' }).closest('[aria-current]');
     expect(seeking).toHaveAttribute('aria-current', 'step');
     expect(await screen.findByText('Web Intern')).toBeInTheDocument();
-    expect(screen.getByText('Opens after intake approval')).toBeInTheDocument();
+    expect(screen.getByText('Opens when the Internship Incharge approves your registration')).toBeInTheDocument();
     expect(screen.getByText('Profile 40%')).toBeInTheDocument();
   });
 
@@ -144,5 +144,25 @@ describe('No supervisor yet', () => {
     auth.me = { ...auth.me, supervisor: null };
     renderWithAuth(<DocumentsPage />, { auth });
     expect(await screen.findByText(/do not have a Faculty Supervisor yet/)).toBeInTheDocument();
+    expect(screen.getByText(/Start with the internship registration form/)).toBeInTheDocument();
+  });
+
+  test('the registration form says it goes to the Internship Incharge and takes an optional file', async () => {
+    const submission = { _id: 's9', docType: 'intake', status: 'submitted', currentStage: 0, awaiting: 'incharge', form: { companyName: 'Acme' }, reviews: [] };
+    mockGet({ '/submissions': { items: [submission] }, '/me/deadlines': { deadlines: [] } });
+    renderWithAuth(<DocumentsPage />, { auth: studentAuth() });
+    const row = (await screen.findByText('Internship registration form')).closest('button');
+    expect(within(row).getByText('with Internship Incharge')).toBeInTheDocument();
+  });
+
+  test('a draft registration form shows the optional file picker', async () => {
+    const submission = { _id: 's10', docType: 'intake', status: 'draft', form: { companyName: 'Acme' }, reviews: [] };
+    mockGet({ '/submissions': { items: [submission] }, '/me/deadlines': { deadlines: [] } });
+    renderWithAuth(<DocumentsPage />, { auth: studentAuth() });
+    await userEvent.click((await screen.findByText('Internship registration form')).closest('button'));
+    expect(screen.getByText(/Approved by: Internship Incharge\./)).toBeInTheDocument();
+    expect(screen.getByText(/Signed registration form \(optional\)/)).toBeInTheDocument();
+    expect(screen.getByLabelText('File for Internship registration form')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Submit for review/ })).toBeEnabled();
   });
 });

@@ -1,6 +1,7 @@
-// The full click-through from the Step 8b guide, done through the API on the demo data:
-// Incharge creates a student -> student changes password and submits the intake (refused: no supervisor)
-// -> Program Incharge assigns faculty1 -> student submits -> faculty1 approves -> Incharge approves -> interning.
+// The full click-through, done through the API on the demo data:
+// Incharge creates a student -> student changes password and submits the internship registration (intake)
+// form, no supervisor needed -> nobody can assign a supervisor yet -> the Internship Incharge approves
+// -> student is interning -> a supervisor is assigned -> the student's next document goes to that supervisor.
 const request = require('supertest');
 const { createApp } = require('../../src/app');
 const env = require('../../src/config/env');
@@ -40,9 +41,9 @@ beforeEach(async () => {
 });
 
 test.each([
-  ['BSCS', 'pi.bscs', 'faculty1'],
-  ['BSSE', 'pi.bsse', 'faculty3'],
-])('a new %s student goes all the way from account creation to interning', async (code, piLocal, facultyLocal) => {
+  ['BSCS', 'pi.bscs', 'faculty1', 'incharge'],
+  ['BSSE', 'pi.bsse', 'faculty3', 'pi'],
+])('a new %s student goes all the way from account creation to interning', async (code, piLocal, facultyLocal, assignedBy) => {
   const incharge = as(await login(`incharge@${STAFF}`));
   const program = await Program.findOne({ code });
 
@@ -58,33 +59,48 @@ test.each([
   expect(changed.status).toBe(200);
   const student = as(changed.body.token);
 
-  // 3. Saving works, submitting is refused because there is no supervisor yet.
+  // 3. The registration form goes straight to the Internship Incharge: no supervisor needed.
   const draft = await student.post('/api/v1/submissions', { docType: 'intake', form: INTAKE });
   expect(draft.status).toBe(201);
   const id = draft.body.submission._id;
-  expect((await student.post(`/api/v1/submissions/${id}/submit`)).body.error.code).toBe('NO_SUPERVISOR');
+  const sent = await student.post(`/api/v1/submissions/${id}/submit`);
+  expect(sent.status).toBe(200);
+  expect(sent.body.submission.awaiting).toBe('incharge');
 
-  // 4. The Program Incharge sees the student in "without a supervisor" and assigns the program's supervisor.
+  // 4. A supervisor cannot be assigned before the Incharge approves.
   const pi = as(await login(`${piLocal}@${STAFF}`));
-  const unassigned = await pi.get('/api/v1/assignments/unassigned?limit=100');
-  const row = unassigned.body.items.find((s) => s.regNo === `FA24-${code}-099`);
-  expect(row).toBeDefined();
+  const found = await pi.get(`/api/v1/students?search=FA24-${code}-099`);
+  const profileId = found.body.items[0]._id;
   const faculty = await pi.get('/api/v1/faculty?limit=100');
   const supervisor = faculty.body.items.find((f) => f.user.email === `${facultyLocal}@${STAFF}`);
   expect(supervisor).toBeDefined();
-  expect((await pi.post('/api/v1/assignments', { facultyId: supervisor._id, studentIds: [row._id], type: 'primary' })).status).toBe(201);
-  expect((await student.get('/api/v1/me')).body.supervisor.email).toBe(`${facultyLocal}@${STAFF}`);
+  const early = await pi.post('/api/v1/assignments', { facultyId: supervisor._id, studentIds: [profileId], type: 'primary' });
+  expect(early.status).toBe(409);
+  expect(early.body.error.code).toBe('INTAKE_NOT_APPROVED');
+  expect((await pi.get('/api/v1/assignments/unassigned?limit=100')).body.items.map((s) => s._id)).not.toContain(profileId);
 
-  // 5. Now the student can submit, and it lands in the supervisor's queue.
-  expect((await student.post(`/api/v1/submissions/${id}/submit`)).status).toBe(200);
-  const fac = as(await login(`${facultyLocal}@${STAFF}`));
-  const queue = await fac.get('/api/v1/submissions?awaiting=me&limit=100');
+  // 5. The Internship Incharge approves it from their queue: the student is interning.
+  const queue = await incharge.get('/api/v1/submissions?awaiting=me&limit=100');
   expect(queue.body.items.map((s) => s._id)).toContain(id);
-  expect((await fac.post(`/api/v1/submissions/${id}/review`, { decision: 'approve' })).status).toBe(200);
-
-  // 6. Then the Incharge's queue, then the student is interning.
-  const officeQueue = await incharge.get('/api/v1/submissions?awaiting=me&limit=100');
-  expect(officeQueue.body.items.map((s) => s._id)).toContain(id);
   expect((await incharge.post(`/api/v1/submissions/${id}/review`, { decision: 'approve' })).status).toBe(200);
   expect((await student.get('/api/v1/me')).body.profile.internshipStatus).toBe('interning');
+
+  // 6. Now the student is in "Ready for a supervisor" and gets one (by the Incharge or the Program Incharge).
+  const assigner = assignedBy === 'incharge' ? incharge : pi;
+  expect((await assigner.get('/api/v1/assignments/unassigned?limit=100')).body.items.map((s) => s._id)).toContain(profileId);
+  expect((await assigner.post('/api/v1/assignments', { facultyId: supervisor._id, studentIds: [profileId], type: 'primary' })).status).toBe(201);
+  expect((await student.get('/api/v1/me')).body.supervisor.email).toBe(`${facultyLocal}@${STAFF}`);
+
+  // 7. Every later document goes to that supervisor.
+  const proposal = await request(app)
+    .post('/api/v1/submissions')
+    .set('Authorization', `Bearer ${changed.body.token}`)
+    .field('docType', 'proposal')
+    .attach('file', Buffer.from('%PDF-1.4\n% demo\n'), { filename: 'proposal.pdf', contentType: 'application/pdf' });
+  expect(proposal.status).toBe(201);
+  expect((await student.post(`/api/v1/submissions/${proposal.body.submission._id}/submit`)).status).toBe(200);
+  const fac = as(await login(`${facultyLocal}@${STAFF}`));
+  const facQueue = await fac.get('/api/v1/submissions?awaiting=me&limit=100');
+  expect(facQueue.body.items.map((s) => s._id)).toContain(proposal.body.submission._id);
+  expect((await fac.post(`/api/v1/submissions/${proposal.body.submission._id}/review`, { decision: 'approve' })).status).toBe(200);
 });

@@ -3,7 +3,7 @@ const { createApp } = require('../../src/app');
 const { startDB, clearDB, stopDB } = require('../helpers/db');
 const { loginAs, makeUser } = require('../helpers/factory');
 const { buildScopeWorld } = require('../helpers/scopeWorld');
-const { FacultyProfile, SupervisorAssignment, AuditLog, User } = require('../../src/models');
+const { FacultyProfile, SupervisorAssignment, AuditLog, User, Submission } = require('../../src/models');
 const { ROLES } = require('../../src/constants/roles');
 
 const app = createApp();
@@ -25,6 +25,10 @@ beforeEach(async () => {
   w = await buildScopeWorld();
   const user = await makeUser({ roleCode: ROLES.FACULTY_SUPERVISOR, email: 'faculty2@university.edu.pk', program: w.programs.bscs });
   csFaculty2 = await FacultyProfile.create({ user: user._id, program: w.programs.bscs._id, department: w.departments.cs._id });
+  // Supervisors are assigned only after the Internship Incharge approves the registration (intake) form.
+  for (const student of [w.csStudent1, w.csStudent2, w.eeStudent]) {
+    await Submission.create({ student: student._id, docType: 'intake', status: 'approved', form: { companyName: 'Acme' } });
+  }
   for (const [key, email] of Object.entries({
     pi: 'pi@university.edu.pk',
     incharge: 'incharge@university.edu.pk',
@@ -103,8 +107,28 @@ describe('Assigning students', () => {
   });
 });
 
+describe('Registration must be approved first', () => {
+  test('no supervisor before the Internship Incharge approves the intake form (409), and the student is not in the ready list', async () => {
+    await Submission.deleteMany({ student: w.csStudent2._id });
+    await Submission.create({ student: w.csStudent2._id, docType: 'intake', status: 'submitted', form: { companyName: 'Acme' } });
+    const res = await as('pi').post('/api/v1/assignments', { facultyId: id(csFaculty2), studentIds: [id(w.csStudent2)] });
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('INTAKE_NOT_APPROVED');
+    expect(res.body.error.message).toMatch(/FA22-BCS-002/);
+    expect(await SupervisorAssignment.countDocuments({ student: w.csStudent2._id })).toBe(0);
+    expect((await as('pi').get('/api/v1/assignments/unassigned')).body.items).toEqual([]);
+  });
+
+  test('the Internship Incharge can assign too, in any program', async () => {
+    const cs = await as('incharge').post('/api/v1/assignments', { facultyId: id(csFaculty2), studentIds: [id(w.csStudent2)] });
+    expect(cs.status).toBe(201);
+    const ee = await as('incharge').post('/api/v1/assignments', { facultyId: id(w.eeFaculty), studentIds: [id(w.eeStudent)] });
+    expect(ee.status).toBe(201);
+  });
+});
+
 describe('Who may assign (deny by default)', () => {
-  test.each(['hod', 'committee', 'student', 'faculty', 'incharge'])('%s gets 403 on every write route', async (who) => {
+  test.each(['hod', 'committee', 'student', 'faculty'])('%s gets 403 on every write route', async (who) => {
     const assign = await as(who).post('/api/v1/assignments', { facultyId: id(csFaculty2), studentIds: [id(w.csStudent2)] });
     const move = await as(who).post('/api/v1/assignments/reassign', { toFacultyId: id(csFaculty2), studentIds: [id(w.csStudent1)], reason: 'test' });
     const existing = await SupervisorAssignment.findOne({ student: w.csStudent1._id });

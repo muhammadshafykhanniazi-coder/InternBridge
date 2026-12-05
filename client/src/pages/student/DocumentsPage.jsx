@@ -9,7 +9,7 @@ import Input from '../../components/ui/Input.jsx';
 import Alert from '../../components/ui/Alert.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
-import { DOCUMENTS, EDITABLE, STATUS, docByType, waitingFor } from '../../config/documents.js';
+import { DOCUMENTS, EDITABLE, STAGE_LABELS, STATUS, docByType, waitingFor } from '../../config/documents.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 
 const INTAKE_FIELDS = [
@@ -76,7 +76,7 @@ function ReviewHistory({ reviews }) {
       <ul className="space-y-2">
         {reviews.map((r) => (
           <li key={r._id ?? r.createdAt} className="rounded-xl bg-ink-800 px-3 py-2 text-sm">
-            <span className="font-semibold text-white">{r.stage === 'office' ? 'Internship office' : 'Faculty Supervisor'}</span>
+            <span className="font-semibold text-white">{STAGE_LABELS[r.stage] ?? 'Faculty Supervisor'}</span>
             <span className="text-muted"> · {r.decision.replace('_', ' ')}</span>
             {r.comment && <p className="mt-1 text-slate-200">{r.comment}</p>}
           </li>
@@ -124,6 +124,23 @@ function Editor({ doc, submission, weekNo, deadline, onChanged }) {
     }
   }
 
+  const filePicker = (
+    <div className="flex flex-wrap items-center gap-3">
+      {submission?.file && (
+        <Button variant="ghost" onClick={() => openProtectedFile(`/submissions/${submission._id}/file`)}>
+          View {submission.file.originalName}
+        </Button>
+      )}
+      {editable && (
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-ink-800 px-4 py-2.5 text-sm font-semibold text-slate-100 ring-1 ring-inset ring-line hover:bg-ink-700">
+          <FileUp className="h-4 w-4" />
+          {file ? file.name : submission?.file ? 'Choose a newer file' : 'Choose file (PDF or DOCX)'}
+          <input type="file" className="hidden" accept=".pdf,.docx,.png,.jpg,.jpeg" aria-label={`File for ${doc.label}`} onChange={(e) => setFile(e.target.files[0] ?? null)} />
+        </label>
+      )}
+    </div>
+  );
+
   return (
     <div className="space-y-4 border-t border-line/60 px-5 py-4">
       <p className="text-sm text-muted">
@@ -131,7 +148,7 @@ function Editor({ doc, submission, weekNo, deadline, onChanged }) {
       </p>
       {locked && <Alert tone="warning">The deadline has passed, so this document is view only. Ask the Internship Incharge for an extension.</Alert>}
       {!locked && submission?.status === 'rejected' && (
-        <Alert tone="warning">This document was rejected. Read the comment below, fix it (for an intake form you can enter a different company), then submit again.</Alert>
+        <Alert tone="warning">This document was rejected. Read the comment below, fix it (for the registration form you can enter a different company), then submit again.</Alert>
       )}
       {!locked && submission && !EDITABLE.includes(submission.status) && (
         <Alert tone="info">This document is {STATUS[submission.status].label.toLowerCase()} and cannot be edited now.</Alert>
@@ -166,19 +183,12 @@ function Editor({ doc, submission, weekNo, deadline, onChanged }) {
           </div>
         </fieldset>
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          {submission?.file && (
-            <Button variant="ghost" onClick={() => openProtectedFile(`/submissions/${submission._id}/file`)}>
-              View {submission.file.originalName}
-            </Button>
-          )}
-          {editable && (
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-ink-800 px-4 py-2.5 text-sm font-semibold text-slate-100 ring-1 ring-inset ring-line hover:bg-ink-700">
-              <FileUp className="h-4 w-4" />
-              {file ? file.name : submission?.file ? 'Choose a newer file' : 'Choose file (PDF or DOCX)'}
-              <input type="file" className="hidden" accept=".pdf,.docx,.png,.jpg,.jpeg" aria-label={`File for ${doc.label}`} onChange={(e) => setFile(e.target.files[0] ?? null)} />
-            </label>
-          )}
+        filePicker
+      )}
+      {!doc.needsFile && doc.allowsFile && (
+        <div className="space-y-2">
+          <p className="text-sm text-muted">Signed registration form (optional): attach a scan or PDF if you have one.</p>
+          {filePicker}
         </div>
       )}
 
@@ -259,7 +269,7 @@ export default function DocumentsPage() {
       {me?.supervisor === null && (
         <div className="mb-4">
           <Alert tone="warning">
-            You do not have a Faculty Supervisor yet. You can fill in and save drafts, but you can only submit after your Program Incharge assigns a supervisor.
+            You do not have a Faculty Supervisor yet. Start with the internship registration form: it goes to the Internship Incharge and needs no supervisor. After it is approved you get a supervisor, and then you can submit your other documents.
           </Alert>
         </div>
       )}

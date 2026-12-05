@@ -3,13 +3,14 @@
 // Student side:  save a draft (form and/or file) -> submit. Editing is only allowed while the
 //                document is a draft or "changes requested", AND the deadline has not passed.
 // Reviewer side: each document type has a chain of stages (constants/documents.js).
-//                The intake form goes Faculty Supervisor first, then the office
+//                The intake (registration) form goes to the Internship Incharge only, and needs
+//                no supervisor. The agreement goes Faculty Supervisor, then the office
 //                (Internship Incharge or Committee). Other documents: Faculty only.
 //                A reviewer can only decide at the stage that is waiting for their role,
 //                and only for students inside their scope.
 const ApiError = require('../utils/ApiError');
 const { Submission, StudentProfile, SupervisorAssignment } = require('../models');
-const { DOC_RULES, STAGE_REVIEWERS, EDITABLE_STATUSES } = require('../constants/documents');
+const { DOC_RULES, STAGE_REVIEWERS, STAGE_NAMES, EDITABLE_STATUSES } = require('../constants/documents');
 const { intakeFormSchema } = require('../validators/submission.validators');
 const { toStoredFile } = require('../utils/storage');
 const { withinScope } = require('./scopeService');
@@ -48,7 +49,7 @@ async function createSubmission(userId, body, file, req) {
   const rules = DOC_RULES[body.docType];
   if (rules.weekly && !body.weekNo) throw ApiError.badRequest('A weekly log needs a week number (weekNo).');
   if (!rules.weekly && body.weekNo) throw ApiError.badRequest('Only weekly logs have a week number.');
-  if (file && !rules.needsFile) throw ApiError.badRequest(`${rules.label} is a form, not a file upload.`);
+  if (file && !rules.needsFile && !rules.allowsFile) throw ApiError.badRequest(`${rules.label} is a form, not a file upload.`);
   const weekNo = body.weekNo ?? null;
 
   await assertOpen(student, body.docType, weekNo);
@@ -84,7 +85,7 @@ async function updateSubmission(submission, userId, body, file, req) {
   await assertStudentCanEdit(submission, userId);
   const rules = DOC_RULES[submission.docType];
   if (!body.form && !file) throw ApiError.badRequest('Send a form, a file, or both.');
-  if (file && !rules.needsFile) throw ApiError.badRequest(`${rules.label} is a form, not a file upload.`);
+  if (file && !rules.needsFile && !rules.allowsFile) throw ApiError.badRequest(`${rules.label} is a form, not a file upload.`);
   if (body.form) submission.form = parseForm(submission.docType, body.form);
   if (file) {
     if (submission.file) submission.previousFiles.push(submission.file);
@@ -106,7 +107,7 @@ async function submit(submission, userId, req) {
     throw new ApiError(
       409,
       'NO_SUPERVISOR',
-      'You do not have a Faculty Supervisor yet, so nobody can review this. Your draft is saved. Ask your Program Incharge to assign a supervisor, then submit again.'
+      'You do not have a Faculty Supervisor yet, so nobody can review this. Your draft is saved. A supervisor is assigned after the Internship Incharge approves your registration form.'
     );
   }
   const before = submission.status;
@@ -123,8 +124,10 @@ async function review(submission, user, { decision, comment }, req) {
   if (submission.status !== 'submitted') throw ApiError.conflict('This document is not waiting for a review.');
   const chain = DOC_RULES[submission.docType].chain;
   const stage = chain[submission.currentStage];
+  // A document sent under an older, longer chain (before the intake went to the Incharge only).
+  if (!stage) throw ApiError.conflict('This document was sent under an older approval route. Ask the student to submit it again.');
   if (!STAGE_REVIEWERS[stage].includes(user.roleCode)) {
-    const who = stage === 'faculty' ? 'the Faculty Supervisor' : 'the Internship Incharge or Committee';
+    const who = STAGE_NAMES[stage] ?? 'another reviewer';
     throw ApiError.forbidden(`This document is waiting for ${who}.`, 'NOT_YOUR_STAGE');
   }
 

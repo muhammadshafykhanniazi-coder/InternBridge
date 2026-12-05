@@ -40,6 +40,7 @@ const ROLE_PERMISSIONS = Object.freeze({
     P.MARKS_CORRECT,
     P.MARKS_RELEASE,
     P.SITELINKS_MANAGE,
+    P.ASSIGNMENTS_MANAGE, // assigns a Faculty Supervisor after approving the registration form
     P.ORGANIZATIONS_READ,
     P.ORGANIZATIONS_MANAGE,
     P.OPPORTUNITIES_READ,
