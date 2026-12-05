@@ -12,6 +12,10 @@ const AUDIT_ACTIONS = Object.freeze({
   ROLE_PERMISSIONS_SEEDED: 'role.permissions_seeded',
   DEPARTMENT_CREATED: 'department.created',
   PROGRAM_CREATED: 'program.created',
+  STUDENT_ACADEMIC_UPDATED: 'student.academic_updated',
+  STUDENT_PROFILE_UPDATED: 'student.profile_updated',
+  COMMITTEE_CREATED: 'committee.created',
+  COMMITTEE_UPDATED: 'committee.updated',
 });
 
 // req is optional; when given, actor, role and IP come from it.
