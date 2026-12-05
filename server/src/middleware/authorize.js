@@ -64,4 +64,4 @@ const publicRoute = tagGuard(
   null
 );
 
-module.exports = { authorizeRole, authorizePermission, anyAuthenticated, publicRoute };
+module.exports = { authorizeRole, authorizePermission, anyAuthenticated, publicRoute, tagGuard };

@@ -9,6 +9,7 @@ const studentService = require('../services/studentService');
 const assignmentService = require('../services/assignmentService');
 const markingService = require('../services/markingService');
 const mv = require('../validators/marking.validators');
+const siteLinkService = require('../services/siteLinkService');
 
 const router = express.Router();
 router.use(authenticateUser);
@@ -93,6 +94,29 @@ router.post(
   loadStudentInScope(),
   async (req, res) => {
     res.json({ result: await markingService.release(req.student, req) });
+  }
+);
+
+// Site Supervisor links: generate (emails the link) and list. Incharge or the assigned Faculty Supervisor.
+router.post(
+  '/:studentId/site-links',
+  authorizePermission(P.SITELINKS_MANAGE),
+  validate({ params: v.studentParams }),
+  attachScope,
+  loadStudentInScope(),
+  async (req, res) => {
+    res.status(201).json(await siteLinkService.createLink(req.student, req));
+  }
+);
+
+router.get(
+  '/:studentId/site-links',
+  authorizePermission(P.SITELINKS_MANAGE, P.MARKS_READ),
+  validate({ params: v.studentParams }),
+  attachScope,
+  loadStudentInScope(),
+  async (req, res) => {
+    res.json({ siteLinks: await siteLinkService.listLinks(req.student) });
   }
 );
 
