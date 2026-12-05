@@ -16,7 +16,8 @@ University internship management system (MERN): seven roles, a 10-stage internsh
 | 4. Documents, approvals and deadlines | Built, see [docs/step-04-documents-and-deadlines.md](docs/step-04-documents-and-deadlines.md) |
 | 5. Marking | Built, see [docs/step-05-marking.md](docs/step-05-marking.md) |
 | 6. Site Supervisor link | Built, see [docs/step-06-site-supervisor-link.md](docs/step-06-site-supervisor-link.md) |
-| 7. React frontend shell | Next |
+| 7. React frontend shell | Built, see [docs/step-07-frontend-shell.md](docs/step-07-frontend-shell.md) |
+| 8. Dashboards and screens | Next |
 
 ## Quick start
 
@@ -26,4 +27,12 @@ npm install
 cp .env.example .env   # then edit MONGODB_URI and JWT_SECRET
 npm run seed
 npm run dev
+```
+
+In a second terminal, start the React app (Step 7):
+
+```bash
+cd client
+npm install
+npm run dev            # open http://localhost:5173
 ```

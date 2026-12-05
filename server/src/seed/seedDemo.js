@@ -1,0 +1,113 @@
+// Demo data so you can try every role in the browser.
+// Run with: npm run seed:demo   (after npm run seed)
+// Safe to run again: existing accounts are left as they are.
+// NEVER run this on a real university database: every demo account shares one known password.
+const env = require('../config/env');
+const { connectDB, disconnectDB } = require('../config/db');
+const { Role, User, Department, Program, StudentProfile, FacultyProfile, Committee, SupervisorAssignment } = require('../models');
+const { ROLES } = require('../constants/roles');
+const { hashPassword } = require('../utils/password');
+const { seedPermissionsAndRoles, seedDemoAcademics } = require('./seedCore');
+
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'Demo@12345';
+const DOMAIN = env.studentEmailDomains[0] || 'university.edu.pk';
+const mail = (local) => `${local}@${DOMAIN}`;
+
+async function ensureUser({ name, email, roleCode, program, department }) {
+  const existing = await User.findOne({ email });
+  if (existing) return { user: existing, created: false };
+  const role = await Role.findOne({ code: roleCode });
+  const user = await User.create({
+    name,
+    email,
+    passwordHash: await hashPassword(DEMO_PASSWORD),
+    role: role._id,
+    roleCode,
+    program: program?._id,
+    department: department?._id ?? program?.department,
+    mustChangePassword: false, // demo accounts skip the forced change so you can switch quickly
+  });
+  return { user, created: true };
+}
+
+// Creates the demo data on an already-connected database. Returns the list of logins.
+async function seedDemoData() {
+  await seedPermissionsAndRoles();
+  await seedDemoAcademics();
+
+  const cs = await Department.findOne({ code: 'CS' });
+  const bscs = await Program.findOne({ code: 'BSCS' });
+  const bsse = await Program.findOne({ code: 'BSSE' });
+
+  const staff = {
+    committee: await ensureUser({ name: 'Ayesha Khan (Committee)', email: mail('committee'), roleCode: ROLES.COMMITTEE }),
+    programIncharge: await ensureUser({ name: 'Dr Imran Ali (Program Incharge BSCS)', email: mail('pi.bscs'), roleCode: ROLES.PROGRAM_INCHARGE, program: bscs }),
+    hod: await ensureUser({ name: 'Dr Sana Malik (HOD CS)', email: mail('hod.cs'), roleCode: ROLES.HOD, department: cs }),
+    faculty1: await ensureUser({ name: 'Mr Usman Tariq (Faculty)', email: mail('faculty1'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
+    faculty2: await ensureUser({ name: 'Ms Hira Shah (Faculty)', email: mail('faculty2'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
+  };
+  for (const key of ['faculty1', 'faculty2']) {
+    const u = staff[key].user;
+    await FacultyProfile.updateOne({ user: u._id }, { $setOnInsert: { user: u._id, program: bscs._id, department: cs._id, designation: 'Lecturer' } }, { upsert: true });
+  }
+
+  const studentRows = [
+    { name: 'Ali Raza', local: 'fa22-bcs-001', regNo: 'FA22-BCS-001', program: bscs, section: 'A' },
+    { name: 'Hina Tariq', local: 'fa22-bcs-002', regNo: 'FA22-BCS-002', program: bscs, section: 'A' },
+    { name: 'Bilal Ahmed', local: 'fa22-bcs-003', regNo: 'FA22-BCS-003', program: bscs, section: 'B' },
+    { name: 'Zara Noor', local: 'fa22-bse-001', regNo: 'FA22-BSE-001', program: bsse, section: 'A' },
+  ];
+  const students = [];
+  for (const s of studentRows) {
+    const { user } = await ensureUser({ name: s.name, email: mail(s.local), roleCode: ROLES.STUDENT, program: s.program });
+    const profile = await StudentProfile.findOneAndUpdate(
+      { user: user._id },
+      { $setOnInsert: { user: user._id, regNo: s.regNo, program: s.program._id, department: s.program.department, semester: 7, section: s.section } },
+      { upsert: true, returnDocument: 'after' }
+    );
+    students.push(profile);
+  }
+
+  // The committee covers both programs.
+  await Committee.updateOne(
+    { name: 'CS Internship Committee' },
+    { $setOnInsert: { name: 'CS Internship Committee', programs: [bscs._id, bsse._id] }, $addToSet: { members: staff.committee.user._id } },
+    { upsert: true }
+  );
+
+  // Faculty 1 supervises the first two BSCS students. The third is left unassigned on purpose.
+  for (const profile of students.slice(0, 2)) {
+    const has = await SupervisorAssignment.exists({ student: profile._id, isActive: true, type: 'primary' });
+    if (!has) await SupervisorAssignment.create({ student: profile._id, faculty: staff.faculty1.user._id, assignedBy: staff.programIncharge.user._id, reason: 'Demo data' });
+  }
+
+  return [
+    ['Internship Committee', mail('committee')],
+    ['Program Incharge (BSCS)', mail('pi.bscs')],
+    ['HOD (CS)', mail('hod.cs')],
+    ['Faculty Supervisor 1', mail('faculty1')],
+    ['Faculty Supervisor 2', mail('faculty2')],
+    ...studentRows.map((s) => [`Student ${s.regNo}`, mail(s.local)]),
+  ];
+}
+
+async function main() {
+  if (env.nodeEnv === 'production') throw new Error('seed:demo is for development only.');
+  await connectDB(env.mongoUri);
+  const rows = await seedDemoData();
+  console.log(`\nDemo accounts (password for all: ${DEMO_PASSWORD})`);
+  console.log('--------------------------------------------------');
+  rows.forEach(([who, email]) => console.log(`${who.padEnd(26)} ${email}`));
+  console.log('Internship Incharge        the BOOTSTRAP_INCHARGE_EMAIL account from .env (created by npm run seed)\n');
+  await disconnectDB();
+}
+
+if (require.main === module) {
+  main().catch(async (err) => {
+    console.error('Demo seed failed:', err.message);
+    await disconnectDB();
+    process.exit(1);
+  });
+}
+
+module.exports = { seedDemoData, DEMO_PASSWORD };

@@ -1,0 +1,94 @@
+// Keeps "who is logged in" for the whole app.
+// The server is the real gatekeeper: these checks only decide what to SHOW.
+// Hiding a menu item is for convenience; the API still answers 403 if someone tries anyway.
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { api, tokenStore } from '../api/client.js';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [me, setMe] = useState(null); // { user, permissions, profile } from GET /me
+  const [loading, setLoading] = useState(Boolean(tokenStore.get()));
+
+  const loadMe = useCallback(async () => {
+    if (!tokenStore.get()) {
+      setMe(null);
+      setLoading(false);
+      return null;
+    }
+    try {
+      const { data } = await api.get('/me');
+      setMe(data);
+      return data;
+    } catch {
+      tokenStore.clear();
+      setMe(null);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadMe();
+    const onLogout = () => setMe(null);
+    window.addEventListener('internbridge:logout', onLogout);
+    return () => window.removeEventListener('internbridge:logout', onLogout);
+  }, [loadMe]);
+
+  const login = useCallback(
+    async (email, password) => {
+      const { data } = await api.post('/auth/login', { email, password });
+      tokenStore.set(data.token);
+      return loadMe();
+    },
+    [loadMe]
+  );
+
+  const changePassword = useCallback(
+    async (currentPassword, newPassword) => {
+      const { data } = await api.post('/auth/change-password', { currentPassword, newPassword });
+      tokenStore.set(data.token); // the server signs out other sessions and gives a fresh token
+      return loadMe();
+    },
+    [loadMe]
+  );
+
+  const logout = useCallback(async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      /* already signed out on the server: nothing to do */
+    }
+    tokenStore.clear();
+    setMe(null);
+  }, []);
+
+  const value = useMemo(() => {
+    const permissions = new Set(me?.permissions || []);
+    return {
+      me,
+      user: me?.user || null,
+      loading,
+      login,
+      logout,
+      changePassword,
+      reload: loadMe,
+      // can('profile:read', 'profile:read_own') -> true if the user has ANY of them.
+      can: (...codes) => codes.some((c) => permissions.has(c)),
+    };
+  }, [me, loading, login, logout, changePassword, loadMe]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
+  return ctx;
+}
+
+// For tests and previews: provide a ready-made auth value.
+export function MockAuthProvider({ value, children }) {
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
