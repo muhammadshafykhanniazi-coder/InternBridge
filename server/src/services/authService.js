@@ -2,13 +2,13 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const ApiError = require('../utils/ApiError');
 const { User } = require('../models');
-const { verifyPassword, hashPassword } = require('../utils/password');
+const { verifyPassword, hashPassword, SALT_ROUNDS } = require('../utils/password');
 const { signAccessToken } = require('../utils/tokens');
 const { logAudit, AUDIT_ACTIONS } = require('./auditService');
 
 // A real hash of a random string, so a login for an unknown email takes as
 // long as a login with a wrong password (hides which emails exist).
-const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), 12);
+const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), SALT_ROUNDS);
 
 async function login({ email, password }, req) {
   const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash +tokenVersion');
