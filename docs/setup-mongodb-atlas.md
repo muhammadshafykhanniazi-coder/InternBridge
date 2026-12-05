@@ -57,7 +57,6 @@ Never commit `.env`. It's already in `.gitignore`.
 
 ```
 cd "C:\Users\mark 1\InternBridge\server"
-npm run seed
 npm run seed:demo
 npm run dev
 ```
