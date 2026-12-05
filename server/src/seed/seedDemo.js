@@ -14,6 +14,13 @@ const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'Demo@12345';
 const DOMAIN = env.studentEmailDomains[0] || 'university.edu.pk';
 const mail = (local) => `${local}@${DOMAIN}`;
 
+// The newer programs. Names of people are made up.
+const EXTRA_PROGRAMS = [
+  { code: 'BAI', pi: 'Dr Saima Rehman (Program Incharge BAI)', faculty: 'Mr Adeel Shah (Faculty BAI)', facultyLocal: 'faculty.bai', students: ['Ahmed Nawaz', 'Fatima Zahid'] },
+  { code: 'BDS', pi: 'Dr Omer Farooq (Program Incharge BDS)', faculty: 'Ms Sana Javed (Faculty BDS)', facultyLocal: 'faculty.bds', students: ['Hassan Ali', 'Mehwish Akram'] },
+  { code: 'BCT', pi: 'Dr Bilal Haider (Program Incharge BCT)', faculty: 'Mr Waqas Ahmed (Faculty BCT)', facultyLocal: 'faculty.bct', students: ['Noman Tariq', 'Iqra Saleem'] },
+];
+
 async function ensureUser({ name, email, roleCode, program, department }) {
   const existing = await User.findOne({ email });
   if (existing) {
@@ -90,10 +97,34 @@ async function seedDemoData() {
     students.push(profile);
   }
 
-  // The committee covers both programs.
+  // BAI, BDS and BCT: each gets a Program Incharge, a Faculty Supervisor and two students.
+  const extra = [];
+  for (const x of EXTRA_PROGRAMS) {
+    const program = await Program.findOne({ code: x.code });
+    const pi = await ensureUser({ name: x.pi, email: mail(`pi.${x.code.toLowerCase()}`), roleCode: ROLES.PROGRAM_INCHARGE, program });
+    const faculty = await ensureUser({ name: x.faculty, email: mail(x.facultyLocal), roleCode: ROLES.FACULTY_SUPERVISOR, program });
+    await FacultyProfile.updateOne({ user: faculty.user._id }, { $setOnInsert: { user: faculty.user._id, program: program._id, department: program.department, designation: 'Lecturer' } }, { upsert: true });
+    const profiles = [];
+    for (const [i, name] of x.students.entries()) {
+      const regNo = `FA22-${x.code}-00${i + 1}`;
+      const { user } = await ensureUser({ name, email: mail(regNo.toLowerCase()), roleCode: ROLES.STUDENT, program });
+      profiles.push(
+        await StudentProfile.findOneAndUpdate(
+          { user: user._id },
+          { $setOnInsert: { user: user._id, regNo, program: program._id, department: program.department, semester: 7, section: 'A' } },
+          { upsert: true, returnDocument: 'after' }
+        )
+      );
+    }
+    students.push(...profiles);
+    extra.push({ x, program, pi: pi.user, faculty: faculty.user, students: profiles });
+  }
+
+  // The committee covers every demo program.
+  const allPrograms = await Program.find({ code: { $in: ['BSCS', 'BSSE', ...EXTRA_PROGRAMS.map((x) => x.code)] } }).distinct('_id');
   await Committee.updateOne(
     { name: 'CS Internship Committee' },
-    { $setOnInsert: { name: 'CS Internship Committee', programs: [bscs._id, bsse._id] }, $addToSet: { members: staff.committee.user._id } },
+    { $setOnInsert: { name: 'CS Internship Committee' }, $addToSet: { members: staff.committee.user._id, programs: { $each: allPrograms } } },
     { upsert: true }
   );
 
@@ -107,6 +138,7 @@ async function seedDemoData() {
     committee: staff.committee.user,
     programIncharge: staff.programIncharge.user,
     programInchargeSe: staff.programInchargeSe.user,
+    extra,
   });
 
   // Two sample posts on the opportunities board (example.com links, no real companies).
@@ -127,7 +159,12 @@ async function seedDemoData() {
     ['Faculty Supervisor 2', mail('faculty2')],
     ['Program Incharge (BSSE)', mail('pi.bsse')],
     ['Faculty Supervisor 3 (BSSE)', mail('faculty3')],
+    ...EXTRA_PROGRAMS.flatMap((x) => [
+      [`Program Incharge (${x.code})`, mail(`pi.${x.code.toLowerCase()}`)],
+      [`Faculty Supervisor (${x.code})`, mail(x.facultyLocal)],
+    ]),
     ...studentRows.map((s) => [`Student ${s.regNo}`, mail(s.local)]),
+    ...EXTRA_PROGRAMS.flatMap((x) => x.students.map((_, i) => [`Student FA22-${x.code}-00${i + 1}`, mail(`fa22-${x.code.toLowerCase()}-00${i + 1}`)])),
   ];
 }
 

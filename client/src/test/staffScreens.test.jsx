@@ -70,6 +70,20 @@ describe('Users (Internship Incharge)', () => {
   });
 });
 
+describe('Programs tab', () => {
+  test('the Incharge adds a program in upper case to the chosen department', async () => {
+    mockGet({ '/academics/programs': PROGRAMS, '/academics/departments': DEPARTMENTS, '/users': { items: [], total: 0, page: 1, limit: 20 } });
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} });
+    renderWithAuth(<UsersPage />, { auth: incharge() });
+    await userEvent.click(screen.getByRole('tab', { name: 'Programs' }));
+    expect(await screen.findByText('BSSE')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Code'), 'bai');
+    await userEvent.type(screen.getByLabelText('Program name'), 'BS Artificial Intelligence');
+    await userEvent.click(screen.getByRole('button', { name: 'Add program' }));
+    expect(post).toHaveBeenCalledWith('/academics/programs', { code: 'BAI', name: 'BS Artificial Intelligence', department: 'd1' });
+  });
+});
+
 describe('Review queue', () => {
   const item = {
     _id: 'sub1',

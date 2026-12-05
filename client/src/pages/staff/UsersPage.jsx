@@ -362,17 +362,75 @@ function BulkUpload({ programs, onCreated }) {
   );
 }
 
+// Internship Incharge: add a program (for example BAI, BDS, BCT) to a department.
+export function ProgramsTab({ programs, departments, onCreated }) {
+  const [form, setForm] = useState({ code: '', name: '', department: '' });
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState(null);
+  const department = form.department || departments[0]?._id || '';
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setMessage(null);
+    try {
+      await api.post('/academics/programs', { code: form.code.trim().toUpperCase(), name: form.name.trim(), department });
+      setMessage({ tone: 'success', text: `${form.code.toUpperCase()} added. It now appears in every program list.` });
+      setForm({ code: '', name: '', department: form.department });
+      onCreated();
+    } catch (err) {
+      setMessage({ tone: 'error', text: errorMessage(err) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <DataTable
+        columns={[
+          { key: 'code', label: 'Code', render: (p) => <span className="font-mono font-semibold text-white">{p.code}</span> },
+          { key: 'name', label: 'Program' },
+          { key: 'department', label: 'Department', render: (p) => p.department?.code ?? '–' },
+        ]}
+        rows={programs}
+        empty="No programs yet."
+      />
+      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-4 sm:items-end">
+        <Input label="Code" placeholder="BAI" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
+        <Input className="sm:col-span-2" label="Program name" placeholder="BS Artificial Intelligence" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+        <Select label="Department" value={department} onChange={(e) => setForm({ ...form, department: e.target.value })}>
+          {departments.map((d) => (
+            <option key={d._id} value={d._id}>
+              {d.code}
+            </option>
+          ))}
+        </Select>
+        <div className="sm:col-span-4">
+          <Alert tone={message?.tone}>{message?.text}</Alert>
+        </div>
+        <Button type="submit" loading={busy}>
+          Add program
+        </Button>
+      </form>
+      <p className="text-xs text-muted">After adding a program, create its Program Incharge and Faculty Supervisors on the Add staff tab.</p>
+    </div>
+  );
+}
+
 const TABS = [
   { key: 'list', label: 'All users' },
   { key: 'student', label: 'Add student' },
   { key: 'staff', label: 'Add staff' },
   { key: 'bulk', label: 'Bulk upload' },
+  { key: 'programs', label: 'Programs' },
 ];
 
 export default function UsersPage() {
   const [tab, setTab] = useState('list');
   const [refreshKey, setRefreshKey] = useState(0);
-  const programs = useFetch('/academics/programs').data?.items ?? [];
+  const programsFetch = useFetch('/academics/programs');
+  const programs = programsFetch.data?.items ?? [];
   const departments = useFetch('/academics/departments').data?.items ?? [];
   const created = () => setRefreshKey((k) => k + 1);
 
@@ -398,6 +456,7 @@ export default function UsersPage() {
           {tab === 'student' && <StudentForm programs={programs} onCreated={created} />}
           {tab === 'staff' && <StaffForm programs={programs} departments={departments} onCreated={created} />}
           {tab === 'bulk' && <BulkUpload programs={programs} onCreated={created} />}
+          {tab === 'programs' && <ProgramsTab programs={programs} departments={departments} onCreated={programsFetch.reload} />}
         </Card>
       )}
     </>

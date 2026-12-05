@@ -61,6 +61,8 @@ The charts library (Recharts) is large, so the Analytics page is **lazy-loaded**
 | FA22-BSE-002 Hamza Rauf | faculty3 | Interning. Marks complete and released. |
 | FA22-BSE-003 Ayesha Siddiqui | faculty3 | **Intake waiting for faculty3**. |
 
+**More programs:** the demo now has BSCS, BSSE, **BAI** (BS Artificial Intelligence), **BDS** (BS Data Science) and **BCT** (BS Cyber Technology; the name is a guess). Each new program has a Program Incharge (`pi.bai@`, `pi.bds@`, `pi.bct@`), a Faculty Supervisor (`faculty.bai@`, `faculty.bds@`, `faculty.bct@`) and two students (`fa22-bai-001@` …). The first student of each has a story (BAI-001 interning with released marks, BDS-001 intake waiting for faculty.bds, BCT-001 interning); the second has nothing yet. The Incharge can add more programs on **Users → Programs**.
+
 A student who already has documents or marks is never changed by running the seed again. Because demo marks exist, the marking policy shows as Locked.
 
 ## Install and run

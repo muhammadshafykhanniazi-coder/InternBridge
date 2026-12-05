@@ -119,6 +119,27 @@ async function seedDemoActivity(students, staff) {
     } },
   };
 
+  // BAI / BDS / BCT: the first student of each has a supervisor and a story, the second has nothing yet.
+  const extraStories = {
+    BAI: async (s, f) => {
+      await Submission.create({ student: s._id, docType: 'intake', status: 'approved', form: intakeForm('Example Vision (demo)', 'Machine Learning Intern'), submittedAt: ago(35), decidedAt: ago(33), reviews: approveBy(f, incharge) });
+      await StudentProfile.updateOne({ _id: s._id }, { internshipStatus: 'interning' });
+      await giveMarks(s, 0.91, markers(f), true);
+    },
+    BDS: async (s) => {
+      await Submission.create({ student: s._id, docType: 'intake', status: 'submitted', currentStage: 0, form: intakeForm('Example Insights (demo)', 'Data Science Intern'), submittedAt: ago(2) });
+    },
+    BCT: async (s, f) => {
+      await Submission.create({ student: s._id, docType: 'intake', status: 'approved', form: intakeForm('Example Secure (demo)', 'Security Analyst Intern'), submittedAt: ago(25), decidedAt: ago(23), reviews: approveBy(f, incharge) });
+      await Submission.create({ student: s._id, docType: 'weekly_log', weekNo: 1, status: 'approved', file: demoPdf('Week 1 log'), submittedAt: ago(15), decidedAt: ago(14), reviews: approveBy(f) });
+      await StudentProfile.updateOne({ _id: s._id }, { internshipStatus: 'interning' });
+    },
+  };
+  for (const e of staff.extra ?? []) {
+    const [first] = e.students;
+    stories[first.regNo] = { faculty: e.faculty, pi: e.pi, run: (s) => extraStories[e.x.code](s, e.faculty) };
+  }
+
   for (const [regNo, story] of Object.entries(stories)) {
     const student = byReg[regNo];
     if (!student) continue;
