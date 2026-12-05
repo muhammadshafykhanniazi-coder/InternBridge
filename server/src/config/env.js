@@ -22,6 +22,9 @@ const env = {
   uploadDir: process.env.UPLOAD_DIR || require('path').join(__dirname, '..', '..', 'uploads'),
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 10,
   siteLinkDays: Number(process.env.SITE_LINK_DAYS) || 14,
+  // Failed logins allowed per IP before a short lock, and how long the lock lasts.
+  loginMaxAttempts: Number(process.env.LOGIN_MAX_ATTEMPTS) || 5,
+  loginLockMinutes: Number(process.env.LOGIN_LOCK_MINUTES) || 2,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   studentEmailDomains: (process.env.STUDENT_EMAIL_DOMAINS || 'isbstudent.comsats.edu.pk')
     .split(',')

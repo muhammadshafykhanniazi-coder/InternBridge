@@ -44,5 +44,13 @@ By hand (`npm run dev` in both folders, demo password `Demo@12345`):
 
 | Problem | Fix |
 | --- | --- |
-| "Too many login attempts" while testing | 10 tries per 15 minutes. Restart the server to reset it in development. |
+| "Too many failed attempts" | 5 failed logins lock sign-in for up to 2 minutes (the page counts down). Change LOGIN_MAX_ATTEMPTS and LOGIN_LOCK_MINUTES in server/.env. Restarting the server also clears it. |
 | The Incharge can't sign in on the Staff tab | Pick **Internship Incharge** in the Role list, not Committee. |
+
+## Failed login attempts (update)
+
+- After each wrong password the page says how many attempts are left, for example "3 attempts left before sign-in is locked for 2 minutes".
+- After 5 failed logins from one computer, sign-in is locked. The server answers `429` with `retryAfter` (seconds), and the Sign in button counts down ("Try again in 1:45").
+- Successful logins do not use up attempts. The 2 minutes start at the first failed attempt.
+- Settings in `server/.env`: `LOGIN_MAX_ATTEMPTS=5`, `LOGIN_LOCK_MINUTES=2`.
+- Code: `server/src/middleware/loginLimiter.js`, tested in `server/tests/unit/loginLimiter.test.js`.

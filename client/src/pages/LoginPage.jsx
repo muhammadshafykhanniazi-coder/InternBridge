@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { errorMessage } from '../api/client.js';
@@ -19,6 +19,23 @@ const TABS = {
   student: { label: 'Student', title: 'Sign in to Student Console', help: 'Use your university email and the password issued by the Internship Incharge.' },
   staff: { label: 'Staff', title: 'Sign in to Staff Console', help: 'Choose your role, then sign in with your university email.' },
 };
+
+// "1:45" from a number of seconds.
+export function formatWait(seconds) {
+  const s = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// Counts down to `until` (a timestamp) once a second. Returns the seconds left (0 when free).
+function useCountdown(until) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!until) return undefined;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [until]);
+  return until ? Math.max(0, Math.ceil((until - now) / 1000)) : 0;
+}
 
 function ThemeButton() {
   const [accent, setAccent] = useState(savedAccent);
@@ -44,11 +61,16 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [attemptsLeft, setAttemptsLeft] = useState(null);
+  const [lockedUntil, setLockedUntil] = useState(null);
+  const waitSeconds = useCountdown(lockedUntil);
+  const locked = waitSeconds > 0;
 
   if (user) return <Navigate to={user.mustChangePassword ? '/change-password' : '/'} replace />;
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (locked) return;
     setError('');
     if (tab === 'staff' && !form.role) {
       setError('Choose your role.');
@@ -60,7 +82,16 @@ export default function LoginPage() {
       if (!me) throw new Error('Could not load your account.');
       navigate(me.user.mustChangePassword ? '/change-password' : location.state?.from || '/', { replace: true });
     } catch (err) {
-      setError(errorMessage(err, 'Login failed.'));
+      const body = err?.response?.data?.error;
+      if (body?.code === 'TOO_MANY_REQUESTS') {
+        // The server locked this computer for a short time: show a countdown instead of the raw message.
+        setLockedUntil(Date.now() + (body.retryAfter ?? 120) * 1000);
+        setAttemptsLeft(null);
+        setError('');
+      } else {
+        setAttemptsLeft(Number.isInteger(body?.attemptsLeft) ? body.attemptsLeft : null);
+        setError(errorMessage(err, 'Login failed.'));
+      }
     } finally {
       setBusy(false);
     }
@@ -123,6 +154,18 @@ export default function LoginPage() {
 
           <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
             <Alert tone="error">{error}</Alert>
+            {locked && (
+              <Alert tone="warning">
+                Too many failed attempts. You can try again in <span className="font-mono font-semibold">{formatWait(waitSeconds)}</span>.
+              </Alert>
+            )}
+            {!locked && error && attemptsLeft !== null && (
+              <p className="text-sm text-amber-300">
+                {attemptsLeft === 0
+                  ? 'That was the last attempt. Sign-in is now locked for up to 2 minutes.'
+                  : `${attemptsLeft} attempt${attemptsLeft === 1 ? '' : 's'} left before sign-in is locked for 2 minutes.`}
+              </p>
+            )}
             {tab === 'staff' && (
               <Select label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} required>
                 <option value="">Choose your role…</option>
@@ -156,8 +199,8 @@ export default function LoginPage() {
                 </button>
               }
             />
-            <Button type="submit" className="w-full py-3.5 text-base" loading={busy}>
-              Sign in
+            <Button type="submit" className="w-full py-3.5 text-base" loading={busy} disabled={locked}>
+              {locked ? `Try again in ${formatWait(waitSeconds)}` : 'Sign in'}
             </Button>
             <p className="text-sm text-muted">Forgot your password? Ask the Internship Incharge to reset it.</p>
           </form>
