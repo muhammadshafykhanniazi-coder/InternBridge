@@ -30,10 +30,14 @@ api.interceptors.response.use(
   }
 );
 
+const SERVER_DOWN = 'Cannot reach the server. Check that "npm run dev" is running in the server folder and says "InternBridge API running".';
+
 // Turns any API error into one readable sentence (the server sends { error: { message, details } }).
 export function errorMessage(error, fallback = 'Something went wrong. Please try again.') {
-  const body = error?.response?.data?.error;
-  if (!body) return error?.message === 'Network Error' ? 'Cannot reach the server. Is it running?' : fallback;
+  if (!error?.response) return error?.message === 'Network Error' ? SERVER_DOWN : error?.message || fallback;
+  const body = error.response.data?.error;
+  // No error body from our API: in development this means the Vite proxy could not reach the server.
+  if (!body) return error.response.status >= 500 ? SERVER_DOWN : fallback;
   if (body.details?.length) return body.details.map((d) => d.message).join(' ');
   return body.message || fallback;
 }

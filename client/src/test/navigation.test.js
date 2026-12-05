@@ -27,3 +27,15 @@ describe('menu built from permissions', () => {
     NAV_ITEMS.filter((i) => !['/', '/students'].includes(i.path)).forEach((i) => expect(i.step).toBeGreaterThan(7));
   });
 });
+
+import { errorMessage } from '../api/client.js';
+
+describe('errorMessage', () => {
+  test('server unreachable (proxy answers 500 with no body)', () => {
+    expect(errorMessage({ response: { status: 500, data: '' } }, 'Login failed.')).toMatch(/Cannot reach the server/);
+    expect(errorMessage({ message: 'Network Error' })).toMatch(/Cannot reach the server/);
+  });
+  test('the server message is shown as is', () => {
+    expect(errorMessage({ response: { status: 401, data: { error: { message: 'Wrong email or password.' } } } })).toBe('Wrong email or password.');
+  });
+});
