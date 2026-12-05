@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const ApiError = require('../utils/ApiError');
 const env = require('../config/env');
+const { removeFile } = require('../utils/storage');
 
 function notFoundHandler(req, res) {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'This API route does not exist.' } });
@@ -26,6 +27,9 @@ function errorHandler(err, req, res, next) {
     if (!env.isTest) console.error(err); // eslint-disable-line no-console
     error = new ApiError(500, 'INTERNAL_ERROR', 'Something went wrong on the server.');
   }
+
+  // A request that failed must not leave its uploaded file behind on disk.
+  if (req.file && req.file.filename) removeFile(req.file.filename);
 
   const body = { error: { code: error.code, message: error.message } };
   if (error.details) body.error.details = error.details;

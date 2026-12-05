@@ -19,6 +19,12 @@ const AUDIT_ACTIONS = Object.freeze({
   ASSIGNMENT_CREATED: 'assignment.created',
   ASSIGNMENT_ENDED: 'assignment.ended',
   ASSIGNMENT_REASSIGNED: 'assignment.reassigned',
+  SUBMISSION_SAVED: 'submission.saved',
+  SUBMISSION_SUBMITTED: 'submission.submitted',
+  SUBMISSION_REVIEWED: 'submission.reviewed',
+  DEADLINE_CREATED: 'deadline.created',
+  DEADLINE_CHANGED: 'deadline.changed',
+  DEADLINE_EXTENDED_FOR_STUDENT: 'deadline.extended_for_student',
 });
 
 // req is optional; when given, actor, role and IP come from it.

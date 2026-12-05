@@ -1,0 +1,36 @@
+// The documents a student hands in, and who must approve each one, in order.
+// "faculty" = the student's Faculty Supervisor.
+// "office"  = the Internship Incharge OR an Internship Committee member covering the student's program.
+const { ROLES } = require('./roles');
+
+const DOC_TYPES = Object.freeze({
+  INTAKE: 'intake', // internship details form: company, dates, site supervisor
+  AGREEMENT: 'agreement',
+  PROPOSAL: 'proposal',
+  WEEKLY_LOG: 'weekly_log',
+  FINAL_REPORT: 'final_report',
+  REFLECTIVE_SUMMARY: 'reflective_summary',
+});
+
+const DOC_RULES = Object.freeze({
+  [DOC_TYPES.INTAKE]: { label: 'Internship intake form', needsFile: false, needsForm: true, weekly: false, chain: ['faculty', 'office'] },
+  [DOC_TYPES.AGREEMENT]: { label: 'Internship agreement', needsFile: true, needsForm: false, weekly: false, chain: ['faculty', 'office'] },
+  [DOC_TYPES.PROPOSAL]: { label: 'Internship proposal', needsFile: true, needsForm: false, weekly: false, chain: ['faculty'] },
+  [DOC_TYPES.WEEKLY_LOG]: { label: 'Weekly log', needsFile: true, needsForm: false, weekly: true, chain: ['faculty'] },
+  [DOC_TYPES.FINAL_REPORT]: { label: 'Final report', needsFile: true, needsForm: false, weekly: false, chain: ['faculty'] },
+  [DOC_TYPES.REFLECTIVE_SUMMARY]: { label: 'Reflective summary', needsFile: true, needsForm: false, weekly: false, chain: ['faculty'] },
+});
+
+const STAGE_REVIEWERS = Object.freeze({
+  faculty: [ROLES.FACULTY_SUPERVISOR],
+  office: [ROLES.INTERNSHIP_INCHARGE, ROLES.COMMITTEE],
+});
+
+const SUBMISSION_STATUSES = Object.freeze(['draft', 'submitted', 'changes_requested', 'approved', 'rejected']);
+
+// Statuses in which the student may still edit (if the deadline allows).
+const EDITABLE_STATUSES = Object.freeze(['draft', 'changes_requested']);
+
+const MAX_WEEKS = 20;
+
+module.exports = { DOC_TYPES, DOC_RULES, STAGE_REVIEWERS, SUBMISSION_STATUSES, EDITABLE_STATUSES, MAX_WEEKS };
