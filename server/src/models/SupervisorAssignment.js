@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 // Links a student to a faculty supervisor. Rows are never deleted: ending an
 // assignment sets isActive false and effectiveTo, which keeps the history.
-// Step 2 only reads this (for the faculty scope); Step 3 adds the routes that write it.
+// Step 2 reads it for the faculty scope; Step 3 (assignmentService) writes it.
 const supervisorAssignmentSchema = new mongoose.Schema(
   {
     student: { type: mongoose.Schema.Types.ObjectId, ref: 'StudentProfile', required: true },
@@ -13,6 +13,8 @@ const supervisorAssignmentSchema = new mongoose.Schema(
     effectiveTo: { type: Date },
     assignedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     reason: { type: String, trim: true },
+    endedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    endReason: { type: String, trim: true },
   },
   { timestamps: true }
 );

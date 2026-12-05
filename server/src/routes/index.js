@@ -9,5 +9,6 @@ router.use('/academics', require('./academics.routes'));
 router.use('/students', require('./students.routes'));
 router.use('/faculty', require('./faculty.routes'));
 router.use('/committees', require('./committees.routes'));
+router.use('/assignments', require('./assignments.routes'));
 
 module.exports = router;

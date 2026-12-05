@@ -6,6 +6,7 @@ const validate = require('../middleware/validate');
 const { P } = require('../constants/permissions');
 const v = require('../validators/student.validators');
 const studentService = require('../services/studentService');
+const assignmentService = require('../services/assignmentService');
 
 const router = express.Router();
 router.use(authenticateUser);
@@ -42,6 +43,18 @@ router.patch(
   loadStudentInScope(),
   async (req, res) => {
     res.json({ student: await studentService.updateAcademic(req.student, req.body, req) });
+  }
+);
+
+// Supervisor history of one student (current and ended assignments).
+router.get(
+  '/:studentId/assignments',
+  authorizePermission(P.ASSIGNMENTS_READ),
+  validate({ params: v.studentParams }),
+  attachScope,
+  loadStudentInScope(),
+  async (req, res) => {
+    res.json({ assignments: await assignmentService.historyForStudent(req.student) });
   }
 );
 
