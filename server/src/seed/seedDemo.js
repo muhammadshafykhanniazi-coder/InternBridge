@@ -4,7 +4,7 @@
 // NEVER run this on a real university database: every demo account shares one known password.
 const env = require('../config/env');
 const { connectDB, disconnectDB } = require('../config/db');
-const { Role, User, Department, Program, StudentProfile, FacultyProfile, Committee, SupervisorAssignment } = require('../models');
+const { Role, User, Department, Program, StudentProfile, FacultyProfile, Committee, SupervisorAssignment, Opportunity } = require('../models');
 const { ROLES } = require('../constants/roles');
 const { hashPassword } = require('../utils/password');
 const { seedPermissionsAndRoles, seedDemoAcademics } = require('./seedCore');
@@ -79,6 +79,15 @@ async function seedDemoData() {
   for (const profile of students.slice(0, 2)) {
     const has = await SupervisorAssignment.exists({ student: profile._id, isActive: true, type: 'primary' });
     if (!has) await SupervisorAssignment.create({ student: profile._id, faculty: staff.faculty1.user._id, assignedBy: staff.programIncharge.user._id, reason: 'Demo data' });
+  }
+
+  // Two sample posts on the opportunities board (example.com links, no real companies).
+  const samples = [
+    { title: 'Web Development Intern', company: 'Example Tech (demo)', link: 'https://example.com/jobs/web-intern', description: 'Six-week summer internship. React and Node.js.' },
+    { title: 'Data Analyst Intern', company: 'Sample Analytics (demo)', link: 'https://example.com/jobs/data-intern', programs: [bscs._id] },
+  ];
+  for (const s of samples) {
+    await Opportunity.updateOne({ title: s.title, company: s.company }, { $setOnInsert: s }, { upsert: true });
   }
 
   return [

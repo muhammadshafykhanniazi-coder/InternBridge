@@ -18,5 +18,6 @@ router.use('/evaluations', marking.evaluationsRouter);
 router.use('/marks', marking.marksRouter);
 router.use('/site-links', require('./siteLinks.routes'));
 router.use('/site-eval', require('./siteEval.routes'));
+router.use('/opportunities', require('./opportunities.routes'));
 
 module.exports = router;

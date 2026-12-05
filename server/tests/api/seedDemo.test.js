@@ -2,7 +2,7 @@ const request = require('supertest');
 const { createApp } = require('../../src/app');
 const { startDB, clearDB, stopDB } = require('../helpers/db');
 const { seedDemoData, DEMO_PASSWORD } = require('../../src/seed/seedDemo');
-const { SupervisorAssignment } = require('../../src/models');
+const { SupervisorAssignment, Opportunity } = require('../../src/models');
 
 const app = createApp();
 beforeAll(startDB, 120000);
@@ -19,6 +19,7 @@ test('every demo account can log in, and running it twice changes nothing', asyn
     expect(res.body.mustChangePassword).toBe(false);
   }
   expect(await SupervisorAssignment.countDocuments({ isActive: true })).toBe(2);
+  expect(await Opportunity.countDocuments()).toBe(2);
 });
 
 test('scope works on demo data: faculty1 sees two students, the Program Incharge sees the three BSCS students', async () => {

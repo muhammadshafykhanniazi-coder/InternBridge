@@ -15,4 +15,5 @@ module.exports = {
   Evaluation: require('./Evaluation'),
   Result: require('./Result'),
   SiteLink: require('./SiteLink'),
+  Opportunity: require('./Opportunity'),
 };
