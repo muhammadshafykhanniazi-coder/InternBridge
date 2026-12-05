@@ -344,7 +344,7 @@ describe('Lists and read-only roles', () => {
     expect(queue.body.items.map((s) => s.student.regNo)).toContain('FA22-BCS-002');
   });
 
-  test('a rejected document leaves every queue; the student can fix it and submit again', async () => {
+  test('a rejected registration form leaves every queue and the seeking list; sending it again puts the student back', async () => {
     const draft = await startIntake();
     await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
     const rejected = await as('incharge').post(`/api/v1/submissions/${draft._id}/review`, { decision: 'reject', comment: 'The company is not registered.' });
@@ -352,14 +352,18 @@ describe('Lists and read-only roles', () => {
     for (const who of ['faculty', 'committee', 'incharge']) {
       expect([who, (await as(who).get('/api/v1/submissions?awaiting=me')).body.total]).toEqual([who, 0]);
     }
-    expect((await as('student').get('/api/v1/me')).body.profile.internshipStatus).toBe('seeking');
+    expect((await as('student').get('/api/v1/me')).body.profile.internshipStatus).toBe('rejected');
+    const seekingList = await as('incharge').get('/api/v1/students?internshipStatus=seeking');
+    expect(seekingList.body.items.map((s) => s.regNo)).not.toContain('FA22-BCS-001');
+    const rejectedList = await as('incharge').get('/api/v1/students?internshipStatus=rejected');
+    expect(rejectedList.body.items.map((s) => s.regNo)).toEqual(['FA22-BCS-001']);
 
     const fixed = await as('student').patch(`/api/v1/submissions/${draft._id}`, { form: { ...INTAKE, companyName: 'Registered Software Ltd' } });
     expect(fixed.status).toBe(200);
     expect((await as('student').post(`/api/v1/submissions/${draft._id}/submit`)).status).toBe(200);
     const again = await Submission.findById(draft._id);
     expect([again.status, again.currentStage, again.reviews.length]).toEqual(['submitted', 0, 1]);
-    expect((await as('incharge').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);
+    expect((await as('incharge').get('/api/v1/submissions?awaiting=me')).body.total).toBe(1);    expect((await as('student').get('/api/v1/me')).body.profile.internshipStatus).toBe('seeking');
   });
 
   test('HOD and Program Incharge can read but not review', async () => {

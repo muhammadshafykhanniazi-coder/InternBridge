@@ -94,6 +94,9 @@ async function createAssignments(scope, data, req) {
     throw err;
   }
 
+  // A student with a supervisor is never "seeking". Approval already set this; this keeps older data right too.
+  await StudentProfile.updateMany({ _id: { $in: studentIds } }, { internshipStatus: 'interning' });
+
   for (const a of created) {
     await logAudit({
       req,

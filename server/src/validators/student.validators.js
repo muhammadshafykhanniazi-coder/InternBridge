@@ -1,4 +1,5 @@
 const { z, objectId } = require('./common');
+const { INTERNSHIP_STATUSES } = require('../constants/internshipStatus');
 
 const studentParams = z.object({ studentId: objectId });
 const facultyParams = z.object({ facultyId: objectId });
@@ -13,7 +14,7 @@ const listStudentsQuery = z.object({
   department: objectId.optional(),
   semester: z.coerce.number().int().min(1).max(12).optional(),
   section: z.string().trim().max(5).optional(),
-  internshipStatus: z.enum(['seeking', 'interning']).optional(),
+  internshipStatus: z.enum(INTERNSHIP_STATUSES).optional(),
   search: z.string().trim().max(60).optional(),
   ...pagination,
 });

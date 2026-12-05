@@ -74,6 +74,10 @@ async function seedDemoActivity(students, staff) {
   // Databases seeded before the intake went to the Incharge only: an intake that was half-way
   // (waiting at the old second stage) goes back to stage 0, which is now the Incharge.
   await Submission.updateMany({ docType: 'intake', status: 'submitted', currentStage: { $gt: 0 } }, { currentStage: 0 });
+  // Databases seeded before "rejected" existed: a student whose registration form was rejected
+  // (and not sent again) leaves the seeking list.
+  const rejectedIntakes = await Submission.distinct('student', { docType: 'intake', status: 'rejected' });
+  await StudentProfile.updateMany({ _id: { $in: rejectedIntakes }, internshipStatus: 'seeking' }, { internshipStatus: 'rejected' });
   const byReg = Object.fromEntries(students.map((s) => [s.regNo, s]));
   const { faculty1, faculty2, faculty3, incharge, programIncharge, programInchargeSe } = staff;
   const markers = (faculty) => ({ committee: staff.committee, incharge, faculty });

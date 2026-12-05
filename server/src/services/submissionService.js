@@ -111,10 +111,15 @@ async function submit(submission, userId, req) {
     );
   }
   const before = submission.status;
+  const resent = before === 'rejected';
   submission.status = 'submitted';
   submission.currentStage = 0;
   submission.submittedAt = new Date();
   await submission.save();
+  // A rejected registration form sent again: the student is back in the seeking list until the Incharge decides.
+  if (submission.docType === 'intake' && resent) {
+    await StudentProfile.updateOne({ _id: submission.student, internshipStatus: 'rejected' }, { internshipStatus: 'seeking' });
+  }
   await logAudit({ req, action: AUDIT_ACTIONS.SUBMISSION_SUBMITTED, entityType: 'Submission', entityId: submission._id, before: { status: before }, after: { status: 'submitted' } });
   return byId(submission._id);
 }
@@ -157,9 +162,11 @@ async function review(submission, user, { decision, comment }, req) {
   if (result.matchedCount === 0) throw ApiError.conflict('Someone else decided on this document just now. Refresh and check.');
   Object.assign(submission, set);
 
-  // A fully approved intake form means the student is now doing an internship (dashboard panel, Step 8).
-  if (submission.docType === 'intake' && submission.status === 'approved') {
-    await StudentProfile.updateOne({ _id: submission.student._id ?? submission.student }, { internshipStatus: 'interning' });
+  // The registration (intake) form decides where the student stands. Approved: doing an internship.
+  // Rejected: out of the seeking list, marked "Registration rejected" until they send it again.
+  if (submission.docType === 'intake' && ['approved', 'rejected'].includes(submission.status)) {
+    const internshipStatus = submission.status === 'approved' ? 'interning' : 'rejected';
+    await StudentProfile.updateOne({ _id: submission.student._id ?? submission.student }, { internshipStatus });
   }
 
   await logAudit({

@@ -12,6 +12,7 @@ import { Spinner } from '../../components/ui/Spinner.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import { EVALUATORS, checkMarks, slotForRole } from '../../config/marking.js';
+import { statusInfo } from '../../config/internshipStatus.js';
 
 // My own marks for this student: save a draft, then finalize (after that only the Incharge can correct).
 function MyMarks({ studentId, slot, max, evaluation, onChanged }) {
@@ -201,7 +202,7 @@ export default function MarksPage() {
   const columns = [
     { key: 'regNo', label: 'Reg. no.', render: (s) => <span className="font-mono text-xs">{s.regNo}</span> },
     { key: 'name', label: 'Name', render: (s) => s.user?.name },
-    { key: 'status', label: 'Internship', render: (s) => <Badge tone={s.internshipStatus === 'interning' ? 'green' : 'amber'}>{s.internshipStatus}</Badge> },
+    { key: 'status', label: 'Internship', render: (s) => <Badge tone={statusInfo(s.internshipStatus).tone}>{statusInfo(s.internshipStatus).label}</Badge> },
     { key: 'total', label: 'Total', render: (s) => <span className="font-mono">{byStudent.get(s._id)?.total ?? 0}/100</span> },
     {
       key: 'state',
