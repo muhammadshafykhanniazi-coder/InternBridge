@@ -22,6 +22,18 @@ test('every demo account can log in, and running it twice changes nothing', asyn
   expect(await Opportunity.countDocuments()).toBe(2);
 });
 
+test('running it again resets a demo account whose password was changed', async () => {
+  await seedDemoData();
+  const { User } = require('../../src/models');
+  const { hashPassword } = require('../../src/utils/password');
+  const rows = Object.fromEntries((await seedDemoData()).map(([who, email]) => [who, email]));
+  await User.updateOne({ email: rows['Internship Incharge'] }, { passwordHash: await hashPassword('Other@12345'), mustChangePassword: true, status: 'inactive' });
+  await seedDemoData();
+  const res = await request(app).post('/api/v1/auth/login').send({ email: rows['Internship Incharge'], password: DEMO_PASSWORD });
+  expect(res.status).toBe(200);
+  expect(res.body.mustChangePassword).toBe(false);
+});
+
 test('scope works on demo data: faculty1 sees two students, the Program Incharge sees the three BSCS students', async () => {
   const rows = Object.fromEntries((await seedDemoData()).map(([who, email]) => [who, email]));
   const login = async (email) => (await request(app).post('/api/v1/auth/login').send({ email, password: DEMO_PASSWORD })).body.token;

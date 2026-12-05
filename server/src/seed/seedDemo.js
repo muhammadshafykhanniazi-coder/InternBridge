@@ -15,7 +15,18 @@ const mail = (local) => `${local}@${DOMAIN}`;
 
 async function ensureUser({ name, email, roleCode, program, department }) {
   const existing = await User.findOne({ email });
-  if (existing) return { user: existing, created: false };
+  if (existing) {
+    // Running seed:demo again resets a demo account, so you can always log in with the demo password,
+    // even if the account was made earlier by "npm run seed" or its password was changed.
+    const role = await Role.findOne({ code: roleCode });
+    existing.passwordHash = await hashPassword(DEMO_PASSWORD);
+    existing.mustChangePassword = false;
+    existing.status = 'active';
+    existing.role = role._id;
+    existing.roleCode = roleCode;
+    await existing.save();
+    return { user: existing, created: false };
+  }
   const role = await Role.findOne({ code: roleCode });
   const user = await User.create({
     name,
@@ -110,7 +121,6 @@ async function main() {
   console.log(`\nDemo accounts (password for all: ${DEMO_PASSWORD})`);
   console.log('--------------------------------------------------');
   rows.forEach(([who, email]) => console.log(`${who.padEnd(26)} ${email}`));
-  console.log('Internship Incharge        the BOOTSTRAP_INCHARGE_EMAIL account from .env (created by npm run seed)\n');
   await disconnectDB();
 }
 
