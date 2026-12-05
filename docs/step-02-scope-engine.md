@@ -37,8 +37,8 @@ A weak design loads a student, then checks "is this mine?" in JavaScript. Forget
 InternBridge does it the other way round. Before any query, `attachScope` builds a filter from the logged-in user:
 
 ```js
-// Program Incharge of BSCS
-req.scope.studentFilter = { program: '<BSCS id>' }
+// Program Incharge of BCS
+req.scope.studentFilter = { program: '<BCS id>' }
 
 // Faculty Supervisor with two assigned students
 req.scope.studentFilter = { _id: { $in: ['<student A>', '<student B>'] } }
@@ -60,7 +60,7 @@ If a link is missing, for example a Program Incharge with no program, the filter
 When a Program Incharge sends `?program=<another program>`, the server combines both filters with `$and`:
 
 ```js
-{ $and: [ { program: '<BSCS>' }, { program: '<BSEE>' } ] }   // matches nothing
+{ $and: [ { program: '<BCS>' }, { program: '<BEE>' } ] }   // matches nothing
 ```
 
 So asking for another program's data returns an empty list, not that program's students.
@@ -81,13 +81,13 @@ The original spec names four guards: `verifyStudentOwnership`, `verifyProgramSco
 
 Log in as the Incharge (Step 1), then:
 
-1. `POST /api/v1/committees` with `{ "name": "CS Committee", "programs": ["<BSCS id>"], "members": ["<committee user id>"] }`.
-2. Create a Program Incharge for BSCS with `POST /api/v1/users/staff` (`"role": "program_incharge", "program": "<BSCS id>"`) and a few students in BSCS and BSSE.
+1. `POST /api/v1/committees` with `{ "name": "CS Committee", "programs": ["<BCS id>"], "members": ["<committee user id>"] }`.
+2. Create a Program Incharge for BCS with `POST /api/v1/users/staff` (`"role": "program_incharge", "program": "<BCS id>"`) and a few students in BCS and BSE.
 3. Log in as the Program Incharge, change the temporary password, then:
-   - `GET /api/v1/students`: only BSCS students.
-   - `GET /api/v1/students?program=<BSSE id>`: empty list.
-   - `GET /api/v1/students/<a BSSE student id>`: 404.
-   - `GET /api/v1/faculty`: BSCS faculty, each with `assignedCount`.
+   - `GET /api/v1/students`: only BCS students.
+   - `GET /api/v1/students?program=<BSE id>`: empty list.
+   - `GET /api/v1/students/<a BSE student id>`: 404.
+   - `GET /api/v1/faculty`: BCS faculty, each with `assignedCount`.
 
 ### New endpoints
 

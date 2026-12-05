@@ -3,13 +3,13 @@ const { buildWorld, makeUser } = require('./factory');
 const { StudentProfile, FacultyProfile, SupervisorAssignment, Committee } = require('../../src/models');
 const { ROLES } = require('../../src/constants/roles');
 
-// buildWorld gives: CS dept (BSCS) and EE dept (BSEE), one user per role, and
-// student "FA22-BCS-001" in BSCS. Here we add:
-//   - csStudent2: BSCS, not assigned to anyone
-//   - eeStudent:  BSEE (other department)
-//   - eeFaculty:  faculty in BSEE
-//   - an active assignment faculty -> student (the first BSCS student)
-//   - a committee covering BSCS only, with the committee user as member
+// buildWorld gives: CS dept (BCS) and EE dept (BEE), one user per role, and
+// student "FA22-BCS-001" in BCS. Here we add:
+//   - csStudent2: BCS, not assigned to anyone
+//   - eeStudent:  BEE (other department)
+//   - eeFaculty:  faculty in BEE
+//   - an active assignment faculty -> student (the first BCS student)
+//   - a committee covering BCS only, with the committee user as member
 async function buildScopeWorld() {
   const base = await buildWorld();
   const { programs, departments, users } = base;

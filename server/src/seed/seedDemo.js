@@ -69,20 +69,20 @@ async function seedDemoData() {
   await seedDemoAcademics();
 
   const cs = await Department.findOne({ code: 'CS' });
-  const bscs = await Program.findOne({ code: 'BSCS' });
-  const bsse = await Program.findOne({ code: 'BSSE' });
+  const bscs = await Program.findOne({ code: 'BCS' });
+  const bsse = await Program.findOne({ code: 'BSE' });
 
   const staff = {
     // A demo Internship Incharge (the admin role), so the Users, Deadlines and Marking policy screens can be tried.
     incharge: await ensureUser({ name: 'Dr Kamran Javed (Internship Incharge)', email: staffEmail('Dr Kamran Javed (Internship Incharge)'), roleCode: ROLES.INTERNSHIP_INCHARGE }),
     committee: await ensureUser({ name: 'Ayesha Khan (Committee)', email: staffEmail('Ayesha Khan (Committee)'), roleCode: ROLES.COMMITTEE }),
-    programIncharge: await ensureUser({ name: 'Dr Imran Ali (Program Incharge BSCS)', email: staffEmail('Dr Imran Ali (Program Incharge BSCS)'), roleCode: ROLES.PROGRAM_INCHARGE, program: bscs }),
+    programIncharge: await ensureUser({ name: 'Dr Imran Ali (Program Incharge BCS)', email: staffEmail('Dr Imran Ali (Program Incharge BCS)'), roleCode: ROLES.PROGRAM_INCHARGE, program: bscs }),
     hod: await ensureUser({ name: 'Dr Sana Malik (HOD CS)', email: staffEmail('Dr Sana Malik (HOD CS)'), roleCode: ROLES.HOD, department: cs }),
     faculty1: await ensureUser({ name: 'Mr Usman Tariq (Faculty)', email: staffEmail('Mr Usman Tariq (Faculty)'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
     faculty2: await ensureUser({ name: 'Ms Hira Shah (Faculty)', email: staffEmail('Ms Hira Shah (Faculty)'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
-    // BSSE also gets a Program Incharge and a supervisor, so BSSE students can be assigned and reviewed too.
-    programInchargeSe: await ensureUser({ name: 'Dr Nadia Aslam (Program Incharge BSSE)', email: staffEmail('Dr Nadia Aslam (Program Incharge BSSE)'), roleCode: ROLES.PROGRAM_INCHARGE, program: bsse }),
-    faculty3: await ensureUser({ name: 'Mr Faisal Iqbal (Faculty BSSE)', email: staffEmail('Mr Faisal Iqbal (Faculty BSSE)'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bsse }),
+    // BSE also gets a Program Incharge and a supervisor, so BSE students can be assigned and reviewed too.
+    programInchargeSe: await ensureUser({ name: 'Dr Nadia Aslam (Program Incharge BSE)', email: staffEmail('Dr Nadia Aslam (Program Incharge BSE)'), roleCode: ROLES.PROGRAM_INCHARGE, program: bsse }),
+    faculty3: await ensureUser({ name: 'Mr Faisal Iqbal (Faculty BSE)', email: staffEmail('Mr Faisal Iqbal (Faculty BSE)'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bsse }),
   };
   for (const key of ['faculty1', 'faculty2', 'faculty3']) {
     const u = staff[key].user;
@@ -135,7 +135,7 @@ async function seedDemoData() {
   }
 
   // The committee covers every demo program.
-  const allPrograms = await Program.find({ code: { $in: ['BSCS', 'BSSE', ...EXTRA_PROGRAMS.map((x) => x.code)] } }).distinct('_id');
+  const allPrograms = await Program.find({ code: { $in: ['BCS', 'BSE', ...EXTRA_PROGRAMS.map((x) => x.code)] } }).distinct('_id');
   await Committee.updateOne(
     { name: 'CS Internship Committee' },
     { $setOnInsert: { name: 'CS Internship Committee' }, $addToSet: { members: staff.committee.user._id, programs: { $each: allPrograms } } },
@@ -167,12 +167,12 @@ async function seedDemoData() {
   return [
     ['Internship Incharge', staffEmail('Dr Kamran Javed (Internship Incharge)')],
     ['Internship Committee', staffEmail('Ayesha Khan (Committee)')],
-    ['Program Incharge (BSCS)', staffEmail('Dr Imran Ali (Program Incharge BSCS)')],
+    ['Program Incharge (BCS)', staffEmail('Dr Imran Ali (Program Incharge BCS)')],
     ['HOD (CS)', staffEmail('Dr Sana Malik (HOD CS)')],
     ['Faculty Supervisor 1', staffEmail('Mr Usman Tariq (Faculty)')],
     ['Faculty Supervisor 2', staffEmail('Ms Hira Shah (Faculty)')],
-    ['Program Incharge (BSSE)', staffEmail('Dr Nadia Aslam (Program Incharge BSSE)')],
-    ['Faculty Supervisor 3 (BSSE)', staffEmail('Mr Faisal Iqbal (Faculty BSSE)')],
+    ['Program Incharge (BSE)', staffEmail('Dr Nadia Aslam (Program Incharge BSE)')],
+    ['Faculty Supervisor 3 (BSE)', staffEmail('Mr Faisal Iqbal (Faculty BSE)')],
     ...EXTRA_PROGRAMS.flatMap((x) => [
       [`Program Incharge (${x.code})`, staffEmail(x.pi)],
       [`Faculty Supervisor (${x.code})`, staffEmail(x.faculty)],

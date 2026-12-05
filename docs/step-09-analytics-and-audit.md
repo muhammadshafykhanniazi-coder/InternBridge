@@ -61,7 +61,7 @@ The charts library (Recharts) is large, so the Analytics page is **lazy-loaded**
 | FA24-BSE-002 Hamza Rauf | faculty3 | Interning. Marks complete and released. |
 | FA24-BSE-003 Ayesha Siddiqui | faculty3 | **Intake waiting for faculty3**. |
 
-**More programs:** the demo now has BSCS, BSSE, **BAI** (BS Artificial Intelligence), **BDS** (BS Data Science) and **BCT** (BS Cyber Technology; the name is a guess). Each new program has a Program Incharge (`pi.bai@`, `pi.bds@`, `pi.bct@`), a Faculty Supervisor (`faculty.bai@`, `faculty.bds@`, `faculty.bct@`) and two students (`fa24-bai-001@` …). The first student of each has a story (BAI-001 interning with released marks, BDS-001 intake waiting for faculty.bds, BCT-001 interning); the second has nothing yet. The Incharge can add more programs on **Users → Programs**.
+**More programs:** the demo now has BCS, BSE, **BAI** (BS Artificial Intelligence), **BDS** (BS Data Science) and **BCT** (BS Cyber Technology; the name is a guess). Each new program has a Program Incharge (`pi.bai@`, `pi.bds@`, `pi.bct@`), a Faculty Supervisor (`faculty.bai@`, `faculty.bds@`, `faculty.bct@`) and two students (`fa24-bai-001@` …). The first student of each has a story (BAI-001 interning with released marks, BDS-001 intake waiting for faculty.bds, BCT-001 interning); the second has nothing yet. The Incharge can add more programs on **Users → Programs**.
 
 A student who already has documents or marks is never changed by running the seed again. Because demo marks exist, the marking policy shows as Locked.
 
@@ -93,8 +93,8 @@ npm run build
 
 Manual checks:
 
-1. As `sana.malik` (HOD CS), Analytics shows only BSCS and BSSE (the CS department).
-2. As `imran.ali` (Program Incharge BSCS), Analytics shows only BSCS.
+1. As `sana.malik` (HOD CS), Analytics shows only BCS and BSE (the CS department).
+2. As `imran.ali` (Program Incharge BCS), Analytics shows only BCS.
 3. Do something as a student (save the profile). As the Incharge, Audit log → Action `student.profile_updated` shows it with before/after values.
 4. As `faculty1`, the Analytics and Audit log menu items are not there, and opening `/analytics` directly shows the "no permission" page.
 

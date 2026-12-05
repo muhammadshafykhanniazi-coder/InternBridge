@@ -46,7 +46,7 @@ const COLUMNS = ['name', 'email', 'regno', 'program', 'semester', 'section'];
 // Turns rows of cells (from a CSV or an Excel sheet) into students for POST /users/students/bulk.
 // If the first row is a header (it contains "name" and "email"), columns are matched by their names,
 // so the order does not matter. Without a header the order is name,email,regNo,program,semester,section.
-// program is the program code, like BSCS. Returns { rows, errors } with problems found before sending.
+// program is the program code, like BCS. Returns { rows, errors } with problems found before sending.
 export function parseStudentRows(cells, programs) {
   const byCode = new Map(programs.map((p) => [p.code.toUpperCase(), p._id]));
   const clean = cells.map((r) => (r ?? []).map((c) => (c === null || c === undefined ? '' : String(c).trim())));
@@ -362,7 +362,7 @@ function BulkUpload({ programs, onCreated }) {
     <div className="space-y-4">
       <p className="text-sm text-muted">
         Upload an <b className="text-slate-200">Excel (.xlsx)</b> or <b className="text-slate-200">CSV</b> file with the columns{' '}
-        <span className="font-mono text-slate-200">name, email, regNo, program, semester, section</span>. Program is the code, like BSCS. The first row can be a header.
+        <span className="font-mono text-slate-200">name, email, regNo, program, semester, section</span>. Program is the code, like BCS. The first row can be a header.
       </p>
       <div className="flex flex-wrap gap-3">
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink hover:bg-accent-strong">
@@ -381,7 +381,7 @@ function BulkUpload({ programs, onCreated }) {
           </button>
         </Alert>
       ) : (
-        <Input as="textarea" rows={6} label="Or paste CSV rows" value={text} onChange={(e) => setText(e.target.value)} placeholder={'Ali Raza,fa24-bcs-080@isbstudent.comsats.edu.pk,FA24-BCS-080,BSCS,7,A'} />
+        <Input as="textarea" rows={6} label="Or paste CSV rows" value={text} onChange={(e) => setText(e.target.value)} placeholder={'Ali Raza,fa24-bcs-080@isbstudent.comsats.edu.pk,FA24-BCS-080,BCS,7,A'} />
       )}
       {problems.length > 0 && (
         <Alert tone="error">

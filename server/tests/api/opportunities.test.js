@@ -24,8 +24,8 @@ beforeEach(async () => {
   await clearDB();
   w = await buildScopeWorld();
   tokens.incharge = await loginAs(app, 'incharge@university.edu.pk');
-  tokens.student = await loginAs(app, 'student@university.edu.pk'); // BSCS
-  tokens.ee = await loginAs(app, 'ee1@university.edu.pk'); // BSEE
+  tokens.student = await loginAs(app, 'student@university.edu.pk'); // BCS
+  tokens.ee = await loginAs(app, 'ee1@university.edu.pk'); // BEE
   tokens.faculty = await loginAs(app, 'faculty@university.edu.pk');
 });
 

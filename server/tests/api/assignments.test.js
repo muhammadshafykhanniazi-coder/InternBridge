@@ -8,7 +8,7 @@ const { ROLES } = require('../../src/constants/roles');
 
 const app = createApp();
 let w; // the test university (see tests/helpers/scopeWorld.js)
-let csFaculty2; // a second BSCS faculty member, added below
+let csFaculty2; // a second BCS faculty member, added below
 const tokens = {};
 
 const as = (who) => ({

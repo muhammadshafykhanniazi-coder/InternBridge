@@ -11,14 +11,14 @@ Staff sign in on the **Staff** tab and choose the role shown. Students sign in o
 | Internship Incharge | Dr Kamran Javed | kamran.javed@comsats.edu.pk |
 | Internship Committee | Ayesha Khan | ayesha.khan@comsats.edu.pk |
 | Head of Department (CS) | Dr Sana Malik | sana.malik@comsats.edu.pk |
-| Program Incharge (BSCS) | Dr Imran Ali | imran.ali@comsats.edu.pk |
-| Program Incharge (BSSE) | Dr Nadia Aslam | nadia.aslam@comsats.edu.pk |
+| Program Incharge (BCS) | Dr Imran Ali | imran.ali@comsats.edu.pk |
+| Program Incharge (BSE) | Dr Nadia Aslam | nadia.aslam@comsats.edu.pk |
 | Program Incharge (BAI) | Dr Saima Rehman | saima.rehman@comsats.edu.pk |
 | Program Incharge (BDS) | Dr Omer Farooq | omer.farooq@comsats.edu.pk |
 | Program Incharge (BCT) | Dr Bilal Haider | bilal.haider@comsats.edu.pk |
-| Faculty Supervisor (BSCS) | Mr Usman Tariq | usman.tariq@comsats.edu.pk |
-| Faculty Supervisor (BSCS) | Ms Hira Shah | hira.shah@comsats.edu.pk |
-| Faculty Supervisor (BSSE) | Mr Faisal Iqbal | faisal.iqbal@comsats.edu.pk |
+| Faculty Supervisor (BCS) | Mr Usman Tariq | usman.tariq@comsats.edu.pk |
+| Faculty Supervisor (BCS) | Ms Hira Shah | hira.shah@comsats.edu.pk |
+| Faculty Supervisor (BSE) | Mr Faisal Iqbal | faisal.iqbal@comsats.edu.pk |
 | Faculty Supervisor (BAI) | Mr Adeel Shah | adeel.shah@comsats.edu.pk |
 | Faculty Supervisor (BDS) | Ms Sana Javed | sana.javed@comsats.edu.pk |
 | Faculty Supervisor (BCT) | Mr Waqas Ahmed | waqas.ahmed@comsats.edu.pk |

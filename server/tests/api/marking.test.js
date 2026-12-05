@@ -8,7 +8,7 @@ const { ROLES } = require('../../src/constants/roles');
 const markingService = require('../../src/services/markingService');
 
 const app = createApp();
-let w; // tests/helpers/scopeWorld.js: faculty is assigned to csStudent1; committee covers BSCS
+let w; // tests/helpers/scopeWorld.js: faculty is assigned to csStudent1; committee covers BCS
 const tokens = {};
 
 const as = (who) => ({

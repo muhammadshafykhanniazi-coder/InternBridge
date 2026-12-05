@@ -46,11 +46,11 @@ test('demo activity gives the dashboards something to show, and only once', asyn
   expect(await Submission.countDocuments({ status: 'submitted' })).toBe(4);
 });
 
-test('scope works on demo data: faculty1 sees two students, the Program Incharge sees the five BSCS students', async () => {
+test('scope works on demo data: faculty1 sees two students, the Program Incharge sees the five BCS students', async () => {
   const rows = Object.fromEntries((await seedDemoData()).map(([who, email]) => [who, email]));
   const login = async (email) => (await request(app).post('/api/v1/auth/login').send({ email, password: DEMO_PASSWORD })).body.token;
   const faculty = await login(rows['Faculty Supervisor 1']);
-  const pi = await login(rows['Program Incharge (BSCS)']);
+  const pi = await login(rows['Program Incharge (BCS)']);
   expect((await request(app).get('/api/v1/students').set('Authorization', `Bearer ${faculty}`)).body.total).toBe(2);
   expect((await request(app).get('/api/v1/students').set('Authorization', `Bearer ${pi}`)).body.total).toBe(5);
   // The demo Incharge can open the Users screen (users:manage).

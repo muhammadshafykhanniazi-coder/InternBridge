@@ -16,7 +16,7 @@ const staff = (role, permissions) => fakeAuth({ user: { id: 's', name: 'Staff Pe
 const incharge = () =>
   staff('internship_incharge', ['users:manage', 'documents:review', 'deadlines:manage', 'policy:manage', 'marks:read', 'marks:award_incharge', 'marks:correct', 'marks:release', 'sitelinks:manage', 'opportunities:manage', 'assignments:read', 'academics:read']);
 
-const PROGRAMS = { items: [{ _id: 'p1', code: 'BSCS', name: 'BS Computer Science' }, { _id: 'p2', code: 'BSSE', name: 'BS Software Engineering' }] };
+const PROGRAMS = { items: [{ _id: 'p1', code: 'BCS', name: 'BS Computer Science' }, { _id: 'p2', code: 'BSE', name: 'BS Software Engineering' }] };
 const DEPARTMENTS = { items: [{ _id: 'd1', code: 'CS', name: 'Computer Science' }] };
 
 // Fake api.get answers. The longest matching path prefix wins.
@@ -34,7 +34,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('Users (Internship Incharge)', () => {
   test('parseStudentCsv maps program codes, skips the header and reports bad lines', () => {
-    const csv = 'name,email,regNo,program,semester,section\nAli Raza,ali@u.pk,FA22-BCS-010,bscs,7,A\n"Khan, Sara",sara@u.pk,FA22-BSE-002,BSSE,7\nBad Line,bad@u.pk,FA22-X,MBA,7';
+    const csv = 'name,email,regNo,program,semester,section\nAli Raza,ali@u.pk,FA22-BCS-010,bcs,7,A\n"Khan, Sara",sara@u.pk,FA22-BSE-002,BSE,7\nBad Line,bad@u.pk,FA22-X,MBA,7';
     const { rows, errors } = parseStudentCsv(csv, PROGRAMS.items);
     expect(rows).toEqual([
       { name: 'Ali Raza', email: 'ali@u.pk', regNo: 'FA22-BCS-010', program: 'p1', semester: 7, section: 'A' },
@@ -46,9 +46,9 @@ describe('Users (Internship Incharge)', () => {
   test('parseStudentRows reads Excel cells: numbers, any column order, blank rows', () => {
     const cells = [
       ['Program', 'Name', 'Email', 'Reg No', 'Semester', 'Section'],
-      ['BSSE', 'Rabia Anwar', 'rabia@u.pk', 'FA22-BSE-102', 7, null],
+      ['BSE', 'Rabia Anwar', 'rabia@u.pk', 'FA22-BSE-102', 7, null],
       [null, null, null, null, null, null],
-      ['BSCS', 'Bad Semester', 'x@u.pk', 'FA22-BCS-1', 'seven', 'A'],
+      ['BCS', 'Bad Semester', 'x@u.pk', 'FA22-BCS-1', 'seven', 'A'],
     ];
     const { rows, errors } = parseStudentRows(cells, PROGRAMS.items);
     expect(rows).toEqual([{ name: 'Rabia Anwar', email: 'rabia@u.pk', regNo: 'FA22-BSE-102', program: 'p2', semester: 7, line: 2 }]);
@@ -60,11 +60,11 @@ describe('Users (Internship Incharge)', () => {
     const { resolve } = await import('node:path');
     const bytes = readFileSync(resolve(process.cwd(), '../docs/samples/students-sample.xlsx'));
     const file = new File([bytes], 'students-sample.xlsx');
-    const programs = ['BSCS', 'BSSE', 'BAI', 'BDS', 'BCT'].map((code) => ({ _id: code.toLowerCase(), code }));
+    const programs = ['BCS', 'BSE', 'BAI', 'BDS', 'BCT'].map((code) => ({ _id: code.toLowerCase(), code }));
     const { rows, errors } = await parseStudentExcel(file, programs);
     expect(errors).toEqual([]);
     expect(rows).toHaveLength(10);
-    expect(rows[0]).toMatchObject({ name: 'Ahmad Shahzad', regNo: 'FA24-BCS-101', program: 'bscs', semester: 7, section: 'A' });
+    expect(rows[0]).toMatchObject({ name: 'Ahmad Shahzad', regNo: 'FA24-BCS-101', program: 'bcs', semester: 7, section: 'A' });
   });
 
   test('creating a student shows the temporary password once', async () => {
@@ -100,7 +100,7 @@ describe('Programs tab', () => {
     const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} });
     renderWithAuth(<UsersPage />, { auth: incharge() });
     await userEvent.click(screen.getByRole('tab', { name: 'Programs' }));
-    expect(await screen.findByText('BSSE')).toBeInTheDocument();
+    expect(await screen.findByText('BSE')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Code'), 'bai');
     await userEvent.type(screen.getByLabelText('Program name'), 'BS Artificial Intelligence');
     await userEvent.click(screen.getByRole('button', { name: 'Add program' }));
@@ -136,9 +136,9 @@ describe('Review queue', () => {
 
 describe('Supervisor assignments', () => {
   const routes = {
-    '/assignments/unassigned': { items: [{ _id: 'st3', regNo: 'FA22-BCS-003', semester: 7, user: { name: 'Hina' }, program: { code: 'BSCS' } }], total: 1 },
+    '/assignments/unassigned': { items: [{ _id: 'st3', regNo: 'FA22-BCS-003', semester: 7, user: { name: 'Hina' }, program: { code: 'BCS' } }], total: 1 },
     '/assignments': { items: [], total: 0 },
-    '/faculty': { items: [{ _id: 'fp1', user: { name: 'Dr Faculty' }, program: { code: 'BSCS' }, assignedCount: 2 }] },
+    '/faculty': { items: [{ _id: 'fp1', user: { name: 'Dr Faculty' }, program: { code: 'BCS' }, assignedCount: 2 }] },
   };
 
   test('the Program Incharge picks students and a supervisor, then assigns', async () => {
@@ -250,7 +250,7 @@ describe('Opportunities management', () => {
     await userEvent.type(screen.getByLabelText('Title'), 'Web Intern');
     await userEvent.type(screen.getByLabelText('Company'), 'Example Tech');
     await userEvent.type(screen.getByLabelText('Job page link'), 'https://example.com/jobs/1');
-    await userEvent.click(await screen.findByLabelText('BSCS'));
+    await userEvent.click(await screen.findByLabelText('BCS'));
     await userEvent.click(screen.getByRole('button', { name: 'Post' }));
     const form = post.mock.calls[0][1];
     expect(post.mock.calls[0][0]).toBe('/opportunities');

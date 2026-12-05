@@ -117,7 +117,7 @@ Manual checks:
 
 1. **Completeness:** on My profile, add a phone, CNIC and 3 skills, save. The bar goes to 60%. Upload a PDF CV (80%) and a photo (100%). Try a PNG as CV: you get "Your CV must be a PDF."
 2. **Opportunities:** as the student, open Opportunities. You see the 2 demo posts. "Apply on company site" opens example.com in a new tab.
-3. **Program filter:** log in as `fa24-bse-001@...` (BSSE). The "Data Analyst Intern" post is BSCS only, so this student sees only 1 post.
+3. **Program filter:** log in as `fa24-bse-001@...` (BSE). The "Data Analyst Intern" post is BCS only, so this student sees only 1 post.
 4. **Documents:** open *Internship intake form*, fill it in, press *Submit for review*. Status becomes "Waiting for review, with Faculty Supervisor".
 5. **Two panels:** log in as `usman.tariq@comsats.edu.pk`, approve the intake (API for now, screen in 8b), then as the Incharge approve it again. Log back in as the student: Panel 2 is now active and shows the company.
 

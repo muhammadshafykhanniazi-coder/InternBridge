@@ -2,7 +2,7 @@ const { studentFilterFor, facultyFilterFor, withinScope, MATCH_NOTHING } = requi
 
 const ctx = (over = {}) => ({
   userId: 'U1',
-  program: 'BSCS',
+  program: 'BCS',
   department: 'CS',
   departments: [],
   committeePrograms: [],
@@ -16,7 +16,7 @@ describe('studentFilterFor', () => {
   });
 
   test('Program Incharge sees their program', () => {
-    expect(studentFilterFor('program', ctx())).toEqual({ program: 'BSCS' });
+    expect(studentFilterFor('program', ctx())).toEqual({ program: 'BCS' });
   });
 
   test('HOD sees their department', () => {
@@ -28,8 +28,8 @@ describe('studentFilterFor', () => {
   });
 
   test('committee sees its programs', () => {
-    expect(studentFilterFor('committee_programs', ctx({ committeePrograms: ['BSCS', 'BSSE'] }))).toEqual({
-      program: { $in: ['BSCS', 'BSSE'] },
+    expect(studentFilterFor('committee_programs', ctx({ committeePrograms: ['BCS', 'BSE'] }))).toEqual({
+      program: { $in: ['BCS', 'BSE'] },
     });
   });
 
@@ -52,7 +52,7 @@ describe('studentFilterFor', () => {
 
 describe('facultyFilterFor', () => {
   test('Program Incharge sees faculty of their program, HOD of their department', () => {
-    expect(facultyFilterFor('program', ctx())).toEqual({ program: 'BSCS' });
+    expect(facultyFilterFor('program', ctx())).toEqual({ program: 'BCS' });
     expect(facultyFilterFor('department', ctx())).toEqual({ department: 'CS' });
   });
 
@@ -63,12 +63,12 @@ describe('facultyFilterFor', () => {
 
 describe('withinScope', () => {
   test('user filters are ANDed with the scope, so they cannot widen it', () => {
-    expect(withinScope({ program: 'BSCS' }, { program: 'BSEE' })).toEqual({ $and: [{ program: 'BSCS' }, { program: 'BSEE' }] });
+    expect(withinScope({ program: 'BCS' }, { program: 'BEE' })).toEqual({ $and: [{ program: 'BCS' }, { program: 'BEE' }] });
   });
 
   test('empty parts are dropped', () => {
     expect(withinScope({}, { semester: 5 })).toEqual({ semester: 5 });
-    expect(withinScope({ program: 'BSCS' }, {})).toEqual({ program: 'BSCS' });
+    expect(withinScope({ program: 'BCS' }, {})).toEqual({ program: 'BCS' });
     expect(withinScope({}, {})).toEqual({});
   });
 });

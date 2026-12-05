@@ -26,8 +26,8 @@ async function buildWorld() {
   await seedPermissionsAndRoles();
   const cs = await Department.create({ name: 'Computer Science', code: 'CS' });
   const ee = await Department.create({ name: 'Electrical Engineering', code: 'EE' });
-  const bscs = await Program.create({ name: 'BS Computer Science', code: 'BSCS', department: cs._id });
-  const bsee = await Program.create({ name: 'BS Electrical Engineering', code: 'BSEE', department: ee._id });
+  const bscs = await Program.create({ name: 'BS Computer Science', code: 'BCS', department: cs._id });
+  const bsee = await Program.create({ name: 'BS Electrical Engineering', code: 'BEE', department: ee._id });
 
   const users = {
     incharge: await makeUser({ roleCode: ROLES.INTERNSHIP_INCHARGE, email: 'incharge@university.edu.pk' }),
