@@ -195,6 +195,7 @@ function StudentForm({ programs, onCreated }) {
       </div>
       <Alert tone="error">{error}</Alert>
       <TempPasswordNotice {...(notice ?? {})} onClose={() => setNotice(null)} />
+      {notice && <Alert tone="info">Next step: the student's Program Incharge assigns a Faculty Supervisor (Supervisor assignments). The student cannot submit documents until then.</Alert>}
       <Button type="submit" loading={busy}>
         <UserPlus className="h-4 w-4" /> Create student account
       </Button>

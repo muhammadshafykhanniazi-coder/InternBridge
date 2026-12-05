@@ -58,10 +58,14 @@ async function seedDemoData() {
     hod: await ensureUser({ name: 'Dr Sana Malik (HOD CS)', email: mail('hod.cs'), roleCode: ROLES.HOD, department: cs }),
     faculty1: await ensureUser({ name: 'Mr Usman Tariq (Faculty)', email: mail('faculty1'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
     faculty2: await ensureUser({ name: 'Ms Hira Shah (Faculty)', email: mail('faculty2'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bscs }),
+    // BSSE also gets a Program Incharge and a supervisor, so BSSE students can be assigned and reviewed too.
+    programInchargeSe: await ensureUser({ name: 'Dr Nadia Aslam (Program Incharge BSSE)', email: mail('pi.bsse'), roleCode: ROLES.PROGRAM_INCHARGE, program: bsse }),
+    faculty3: await ensureUser({ name: 'Mr Faisal Iqbal (Faculty BSSE)', email: mail('faculty3'), roleCode: ROLES.FACULTY_SUPERVISOR, program: bsse }),
   };
-  for (const key of ['faculty1', 'faculty2']) {
+  for (const key of ['faculty1', 'faculty2', 'faculty3']) {
     const u = staff[key].user;
-    await FacultyProfile.updateOne({ user: u._id }, { $setOnInsert: { user: u._id, program: bscs._id, department: cs._id, designation: 'Lecturer' } }, { upsert: true });
+    const program = key === 'faculty3' ? bsse : bscs;
+    await FacultyProfile.updateOne({ user: u._id }, { $setOnInsert: { user: u._id, program: program._id, department: program.department, designation: 'Lecturer' } }, { upsert: true });
   }
 
   const studentRows = [
@@ -110,6 +114,8 @@ async function seedDemoData() {
     ['HOD (CS)', mail('hod.cs')],
     ['Faculty Supervisor 1', mail('faculty1')],
     ['Faculty Supervisor 2', mail('faculty2')],
+    ['Program Incharge (BSSE)', mail('pi.bsse')],
+    ['Faculty Supervisor 3 (BSSE)', mail('faculty3')],
     ...studentRows.map((s) => [`Student ${s.regNo}`, mail(s.local)]),
   ];
 }

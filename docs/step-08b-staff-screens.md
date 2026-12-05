@@ -71,11 +71,11 @@ npm run build
 A full walk-through for the demo/viva:
 
 1. **Incharge → Users → Add student.** Create a student. Copy the temporary password. Log in as that student in a private window: you are asked to change the password.
-2. **Incharge → Deadlines.** Add an intake form deadline for next week.
-3. **Student → My documents.** Fill in and submit the intake form.
-4. **faculty1 → Review queue.** Approve it. It disappears from your queue.
-5. **Incharge (or committee) → Review queue.** It now shows "Approved by the Faculty Supervisor, now with the office". Approve. The student's dashboard switches to Panel 2.
-6. **pi.bscs → Supervisor assignments.** Assign fa22-bcs-003 to a supervisor.
+2. **pi.bscs → Supervisor assignments.** Assign the new student (if BSCS) to Mr Usman Tariq. For a BSSE student use `pi.bsse` and Mr Faisal Iqbal. Without a supervisor the student cannot submit.
+3. **Incharge → Deadlines.** Add an intake form deadline for next week.
+4. **Student → My documents.** Fill in and submit the intake form.
+5. **The supervisor (faculty1, or faculty3 for BSSE) → Review queue.** Approve it. It disappears from your queue.
+6. **Incharge (or committee) → Review queue.** It now shows "Approved by the Faculty Supervisor, now with the office". Approve. The student's dashboard switches to Panel 2.
 7. **faculty1 → Marks.** Open the student, enter 35, Finalize.
 8. **Incharge → Marks.** Enter office marks and finalize. Use "Send site supervisor link" (the link is printed in the server terminal in development). Once all four evaluators have finalized, press "Release to student".
 9. **Incharge → Marking policy.** It now says Locked.

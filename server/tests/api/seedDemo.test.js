@@ -12,7 +12,7 @@ beforeEach(clearDB);
 test('every demo account can log in, and running it twice changes nothing', async () => {
   const rows = await seedDemoData();
   await seedDemoData(); // second run must not fail or duplicate
-  expect(rows).toHaveLength(10);
+  expect(rows).toHaveLength(12);
   for (const [, email] of rows) {
     const res = await request(app).post('/api/v1/auth/login').send({ email, password: DEMO_PASSWORD });
     expect([email, res.status]).toEqual([email, 200]);
