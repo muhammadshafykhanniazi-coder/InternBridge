@@ -24,6 +24,11 @@ class ApiError extends Error {
     return new ApiError(404, 'NOT_FOUND', message);
   }
 
+  // 410 Gone: the thing existed but is no longer usable (an expired or used site link).
+  static gone(message = 'This link is no longer valid.') {
+    return new ApiError(410, 'GONE', message);
+  }
+
   static conflict(message = 'This already exists.') {
     return new ApiError(409, 'CONFLICT', message);
   }

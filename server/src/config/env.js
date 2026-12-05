@@ -21,6 +21,7 @@ const env = {
   // Where uploaded files are stored. Never served as a static folder: downloads go through a checked route.
   uploadDir: process.env.UPLOAD_DIR || require('path').join(__dirname, '..', '..', 'uploads'),
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 10,
+  siteLinkDays: Number(process.env.SITE_LINK_DAYS) || 14,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   studentEmailDomains: (process.env.STUDENT_EMAIL_DOMAINS || 'university.edu.pk')
     .split(',')

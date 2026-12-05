@@ -16,5 +16,7 @@ const marking = require('./marking.routes');
 router.use('/marking-policy', marking.policyRouter);
 router.use('/evaluations', marking.evaluationsRouter);
 router.use('/marks', marking.marksRouter);
+router.use('/site-links', require('./siteLinks.routes'));
+router.use('/site-eval', require('./siteEval.routes'));
 
 module.exports = router;

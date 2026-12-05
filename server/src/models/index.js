@@ -14,4 +14,5 @@ module.exports = {
   MarkingPolicy: require('./MarkingPolicy'),
   Evaluation: require('./Evaluation'),
   Result: require('./Result'),
+  SiteLink: require('./SiteLink'),
 };

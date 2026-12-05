@@ -187,4 +187,39 @@ async function listResults(scope, q) {
   return { items, total, page: q.page, limit: q.limit };
 }
 
-module.exports = { getActivePolicy, changePolicy, requiredSlots, recompute, saveDraft, loadInScope, finalize, correct, release, marksForStudent, listResults };
+// ---- Site Supervisor (no account; reached through a SiteLink token, Step 6) ----
+
+const siteAuditFields = (link) => ({ actorLabel: `site:${link.siteSupervisorEmail}`, actorRole: 'site_supervisor' });
+
+// The Site Supervisor's draft (out of the policy's siteMax, normally 40). They can change it until they finalize.
+async function saveSiteDraft(link, student, { marks, remarks }, req) {
+  const policy = await getActivePolicy();
+  const max = maxFor(policy, 'site');
+  if (marks > max) throw ApiError.badRequest(`Marks must be between 0 and ${max}.`);
+  let evaluation = await Evaluation.findOne({ student: student._id, evaluatorRole: 'site' });
+  if (evaluation && evaluation.status === 'finalized') throw ApiError.gone('The evaluation for this student has already been submitted.');
+  const before = evaluation ? { marks: evaluation.marks } : undefined;
+  if (!evaluation) evaluation = new Evaluation({ student: student._id, evaluatorRole: 'site', policy: policy._id, maxMarks: max });
+  evaluation.evaluatorLabel = link.siteSupervisorName;
+  evaluation.marks = marks;
+  if (remarks !== undefined) evaluation.remarks = remarks;
+  await evaluation.save();
+  await MarkingPolicy.updateOne({ _id: policy._id, lockedAt: null }, { lockedAt: new Date() });
+  await logAudit({ req, ...siteAuditFields(link), action: AUDIT_ACTIONS.MARKS_SAVED, entityType: 'Evaluation', entityId: evaluation._id, before, after: { slot: 'site', marks } });
+  return evaluation;
+}
+
+// Finalize: marks become read-only and the link stops working (usedAt).
+async function finalizeSite(link, student, req) {
+  const evaluation = await Evaluation.findOne({ student: student._id, evaluatorRole: 'site' });
+  if (!evaluation) throw ApiError.badRequest('Enter the marks before submitting.');
+  const result = await Evaluation.updateOne({ _id: evaluation._id, status: 'draft' }, { status: 'finalized', finalizedAt: new Date() });
+  if (result.matchedCount === 0) throw ApiError.gone('The evaluation for this student has already been submitted.');
+  link.usedAt = new Date();
+  await link.save();
+  await recompute(student._id);
+  await logAudit({ req, ...siteAuditFields(link), action: AUDIT_ACTIONS.MARKS_FINALIZED, entityType: 'Evaluation', entityId: evaluation._id, after: { slot: 'site', marks: evaluation.marks } });
+  return Evaluation.findById(evaluation._id);
+}
+
+module.exports = { saveSiteDraft, finalizeSite, getActivePolicy, changePolicy, requiredSlots, recompute, saveDraft, loadInScope, finalize, correct, release, marksForStudent, listResults };
