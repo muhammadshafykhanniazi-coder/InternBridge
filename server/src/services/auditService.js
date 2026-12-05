@@ -25,6 +25,11 @@ const AUDIT_ACTIONS = Object.freeze({
   DEADLINE_CREATED: 'deadline.created',
   DEADLINE_CHANGED: 'deadline.changed',
   DEADLINE_EXTENDED_FOR_STUDENT: 'deadline.extended_for_student',
+  POLICY_CHANGED: 'policy.changed',
+  MARKS_SAVED: 'marks.saved',
+  MARKS_FINALIZED: 'marks.finalized',
+  MARKS_CORRECTED: 'marks.corrected',
+  MARKS_RELEASED: 'marks.released',
 });
 
 // req is optional; when given, actor, role and IP come from it.

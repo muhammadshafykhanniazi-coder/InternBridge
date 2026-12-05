@@ -11,4 +11,7 @@ module.exports = {
   SupervisorAssignment: require('./SupervisorAssignment'),
   Submission: require('./Submission'),
   Deadline: require('./Deadline'),
+  MarkingPolicy: require('./MarkingPolicy'),
+  Evaluation: require('./Evaluation'),
+  Result: require('./Result'),
 };
