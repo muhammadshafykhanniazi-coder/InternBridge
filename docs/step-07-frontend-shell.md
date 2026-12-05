@@ -25,6 +25,28 @@ npm install            # first time only
 npm run dev            # http://localhost:5173
 ```
 
+### Demo accounts for every role
+
+`npm run seed` creates only the Internship Incharge. To try the other roles, run this once (after `npm run seed`):
+
+```bash
+cd server
+npm run seed:demo
+```
+
+It prints the logins. The password for all of them is `Demo@12345` (or `DEMO_PASSWORD` from `.env`), and none of them has to change it:
+
+| Role | Email |
+| --- | --- |
+| Internship Committee | committee@university.edu.pk |
+| Program Incharge (BSCS) | pi.bscs@university.edu.pk |
+| HOD (CS) | hod.cs@university.edu.pk |
+| Faculty Supervisor 1 (supervises FA22-BCS-001 and 002) | faculty1@university.edu.pk |
+| Faculty Supervisor 2 (no students yet) | faculty2@university.edu.pk |
+| Students | fa22-bcs-001@, fa22-bcs-002@, fa22-bcs-003@, fa22-bse-001@university.edu.pk |
+
+The domain follows `STUDENT_EMAIL_DOMAINS` in `.env`. Never run `seed:demo` on a real database.
+
 Open http://localhost:5173 and sign in with the bootstrap Incharge from `server/.env` (`BOOTSTRAP_INCHARGE_EMAIL` / `BOOTSTRAP_INCHARGE_PASSWORD`). You will be asked to choose a new password first.
 
 On Windows use the same commands in two Command Prompt or PowerShell windows, starting from `C:\Users\mark 1\InternBridge`.
