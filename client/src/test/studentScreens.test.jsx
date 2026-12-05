@@ -28,7 +28,7 @@ function mockGet(routes) {
 
 function studentAuth({ status = 'seeking', percent = 40, extra = {} } = {}) {
   const auth = fakeAuth({ user: studentUser, permissions: ['profile:update_own', 'documents:upload_own', 'opportunities:read'], ...extra });
-  auth.me = { ...auth.me, profile: { regNo: 'FA22-BCS-001', program: { code: 'BSCS' }, internshipStatus: status, skills: [] }, completeness: completeness(percent) };
+  auth.me = { ...auth.me, profile: { regNo: 'FA22-BCS-001', program: { code: 'BCS' }, internshipStatus: status, skills: [] }, completeness: completeness(percent) };
   return auth;
 }
 

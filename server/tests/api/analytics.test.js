@@ -19,7 +19,7 @@ beforeEach(async () => {
   for (const [key, email] of Object.entries({
     incharge: 'incharge@university.edu.pk',
     hod: 'hod@university.edu.pk', // CS department
-    pi: 'pi@university.edu.pk', // BSCS
+    pi: 'pi@university.edu.pk', // BCS
     faculty: 'faculty@university.edu.pk',
     student: 'student@university.edu.pk',
     committee: 'committee@university.edu.pk',
@@ -44,7 +44,7 @@ describe('GET /analytics/overview', () => {
 
     const hod = await get('hod', '/api/v1/analytics/overview');
     expect(hod.body.students.total).toBe(2); // the two CS students
-    expect(hod.body.byProgram).toEqual([{ program: 'BSCS', seeking: 1, interning: 1 }]);
+    expect(hod.body.byProgram).toEqual([{ program: 'BCS', seeking: 1, interning: 1 }]);
     expect(hod.body.documents.find((d) => d.docType === 'intake')).toMatchObject({ approved: 1, submitted: 0 });
     expect(hod.body.marks).toMatchObject({ complete: 1, released: 1, average: 82 });
     expect(hod.body.workload).toEqual([{ name: expect.any(String), students: 1 }]);

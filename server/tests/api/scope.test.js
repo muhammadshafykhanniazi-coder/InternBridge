@@ -170,7 +170,7 @@ describe('Committees (managed by the Incharge)', () => {
       .set('Authorization', `Bearer ${tokens.incharge}`)
       .send({ name: 'EE Committee', programs: [String(w.programs.bsee._id)], members: [String(w.users.committee._id)] });
     expect(ok.status).toBe(201);
-    // The committee member now sees BSCS (first committee) and BSEE (new one).
+    // The committee member now sees BCS (first committee) and BEE (new one).
     expect(regNos(await get('/api/v1/students', 'committee'))).toEqual(['FA22-BCS-001', 'FA22-BCS-002', 'FA22-BEE-001']);
 
     const bad = await request(app)

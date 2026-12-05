@@ -8,7 +8,7 @@ import { fakeAuth, renderWithAuth, hodUser } from './utils.jsx';
 
 const OVERVIEW = {
   students: { total: 4, seeking: 3, interning: 1, withoutSupervisor: 2 },
-  byProgram: [{ program: 'BSCS', seeking: 2, interning: 1 }, { program: 'BSSE', seeking: 1, interning: 0 }],
+  byProgram: [{ program: 'BCS', seeking: 2, interning: 1 }, { program: 'BSE', seeking: 1, interning: 0 }],
   documents: [{ docType: 'intake', label: 'Internship intake form', draft: 1, submitted: 2, changes_requested: 1, approved: 3, rejected: 1 }],
   marks: { complete: 2, released: 1, average: 72.5, distribution: [{ label: '70-79', count: 2 }] },
   workload: [{ name: 'Mr Usman Tariq', students: 2 }],
@@ -26,7 +26,7 @@ describe('Analytics', () => {
     expect(screen.getByText('72.5')).toBeInTheDocument();
     expect(screen.getByText('25% of students')).toBeInTheDocument();
     const programTable = screen.getByText('Students by program').closest('div').querySelector('table');
-    expect(within(programTable).getByText('BSSE')).toBeInTheDocument();
+    expect(within(programTable).getByText('BSE')).toBeInTheDocument();
   });
 
   test('documentRows folds changes requested and rejected together', () => {

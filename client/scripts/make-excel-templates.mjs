@@ -17,13 +17,13 @@ const row = (name, local, program, section) => [
   { value: section },
 ];
 
-await writeXlsxFile([HEADER, row('Ali Raza', 'fa24-bcs-101', 'BSCS', 'A')], { columns, sheet: 'Students' }).toFile('public/students-template.xlsx');
+await writeXlsxFile([HEADER, row('Ali Raza', 'fa24-bcs-101', 'BCS', 'A')], { columns, sheet: 'Students' }).toFile('public/students-template.xlsx');
 
 const sample = [
-  row('Ahmad Shahzad', 'fa24-bcs-101', 'BSCS', 'A'),
-  row('Sadia Noreen', 'fa24-bcs-102', 'BSCS', 'A'),
-  row('Kashif Mehmood', 'fa24-bse-101', 'BSSE', 'A'),
-  row('Rabia Anwar', 'fa24-bse-102', 'BSSE', 'B'),
+  row('Ahmad Shahzad', 'fa24-bcs-101', 'BCS', 'A'),
+  row('Sadia Noreen', 'fa24-bcs-102', 'BCS', 'A'),
+  row('Kashif Mehmood', 'fa24-bse-101', 'BSE', 'A'),
+  row('Rabia Anwar', 'fa24-bse-102', 'BSE', 'B'),
   row('Talha Yousaf', 'fa24-bai-101', 'BAI', 'A'),
   row('Amna Riaz', 'fa24-bai-102', 'BAI', 'A'),
   row('Junaid Akhtar', 'fa24-bds-101', 'BDS', 'A'),

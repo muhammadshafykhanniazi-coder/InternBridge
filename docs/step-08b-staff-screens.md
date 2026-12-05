@@ -32,8 +32,8 @@ CSV example:
 
 ```
 name,email,regNo,program,semester,section
-Ali Raza,fa24-bcs-010@cuiatd.edu.pk,FA24-BCS-010,BSCS,7,A
-"Khan, Sara",fa24-bse-011@cuiatd.edu.pk,FA24-BSE-011,BSSE,7,
+Ali Raza,fa24-bcs-010@cuiatd.edu.pk,FA24-BCS-010,BCS,7,A
+"Khan, Sara",fa24-bse-011@cuiatd.edu.pk,FA24-BSE-011,BSE,7,
 ```
 
 - `program` is the program **code**. The browser turns it into the program id.
@@ -81,10 +81,10 @@ npm run build
 A full walk-through for the demo/viva:
 
 1. **Incharge → Users → Add student.** Create a student. Copy the temporary password. Log in as that student in a private window: you are asked to change the password.
-2. **imran.ali (Program Incharge) → Supervisor assignments.** Assign the new student (if BSCS) to Mr Usman Tariq. For a BSSE student use `nadia.aslam` and Mr Faisal Iqbal. Without a supervisor the student cannot submit.
+2. **imran.ali (Program Incharge) → Supervisor assignments.** Assign the new student (if BCS) to Mr Usman Tariq. For a BSE student use `nadia.aslam` and Mr Faisal Iqbal. Without a supervisor the student cannot submit.
 3. **Incharge → Deadlines.** Add an intake form deadline for next week.
 4. **Student → My documents.** Fill in and submit the intake form.
-5. **The supervisor (faculty1, or faculty3 for BSSE) → Review queue.** Approve it. It disappears from your queue.
+5. **The supervisor (faculty1, or faculty3 for BSE) → Review queue.** Approve it. It disappears from your queue.
 6. **Incharge (or committee) → Review queue.** It now shows "Approved by the Faculty Supervisor, now with the office". Approve. The student's dashboard switches to Panel 2.
 7. **faculty1 → Marks.** Open the student, enter 35, Finalize.
 8. **Incharge → Marks.** Enter office marks and finalize. Use "Send site supervisor link" (the link is printed in the server terminal in development). Once all four evaluators have finalized, press "Release to student".
@@ -95,7 +95,7 @@ A full walk-through for the demo/viva:
 | What you see | Why | Fix |
 |---|---|---|
 | "This role needs a program." | Faculty Supervisor and Program Incharge belong to a program | Pick one in the Program box |
-| Bulk upload: `unknown program "MBA"` | The code is not in the Programs list | Use an existing code such as BSCS |
+| Bulk upload: `unknown program "MBA"` | The code is not in the Programs list | Use an existing code such as BCS |
 | "This document is waiting for the Internship Incharge or Committee." | You are the Faculty Supervisor but the document already passed your stage | Nothing to do; it is in the office's queue |
 | Marks box missing for you | The marking policy gives your role 0 marks, or the intake form is not approved yet | Check Marking policy, or approve the intake first |
 | "The marking policy is locked…" | Marks were already entered | By design: marks already given must not change meaning |

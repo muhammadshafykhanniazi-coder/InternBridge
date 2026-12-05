@@ -42,8 +42,8 @@ beforeEach(async () => {
 
 test.each([
   // Demo staff emails are firstname.lastname@ the staff domain.
-  ['BSCS', 'imran.ali', 'usman.tariq', 'incharge'],
-  ['BSSE', 'nadia.aslam', 'faisal.iqbal', 'pi'],
+  ['BCS', 'imran.ali', 'usman.tariq', 'incharge'],
+  ['BSE', 'nadia.aslam', 'faisal.iqbal', 'pi'],
 ])('a new %s student goes all the way from account creation to interning', async (code, piLocal, facultyLocal, assignedBy) => {
   const incharge = as(await login(`kamran.javed@${STAFF}`));
   const program = await Program.findOne({ code });

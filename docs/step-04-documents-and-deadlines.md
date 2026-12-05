@@ -49,7 +49,7 @@ draft --submit--> submitted (faculty) --approve--> submitted (office) --approve-
 ## 4. Deadlines
 
 - The Internship Incharge creates a deadline per document type. It can apply to all programs or one program. For weekly logs it can apply to all weeks or one week.
-- The **most specific** deadline wins. A BSCS deadline beats a university-wide one, and a week 3 deadline beats the general weekly one.
+- The **most specific** deadline wins. A BCS deadline beats a university-wide one, and a week 3 deadline beats the general weekly one.
 - After the deadline the student can still **view** and download, but saving or submitting answers `403 DEADLINE_PASSED`.
 - The Incharge can unlock in two ways:
   - **For everyone:** `PATCH /deadlines/:id` with a new `dueAt` and a `reason`. The old date goes into `history`.

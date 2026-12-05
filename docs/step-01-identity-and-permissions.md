@@ -50,7 +50,7 @@ Open `.env` and set at least:
 Then:
 
 ```bash
-npm run seed    # creates roles, permissions, demo CS department with BSCS and BSSE, and the first Incharge
+npm run seed    # creates roles, permissions, demo CS department with BCS and BSE, and the first Incharge
 npm run dev     # starts the API on http://localhost:5000 and restarts on file changes
 ```
 
@@ -127,11 +127,11 @@ Each route describes the data it accepts. `.strict()` refuses unknown fields, so
    ```
    Use the **new** token from the response from now on. The old one no longer works.
 3. **See your permissions.** `GET /api/v1/me`.
-4. **List programs.** `GET /api/v1/academics/programs`. Copy the `_id` of BSCS.
+4. **List programs.** `GET /api/v1/academics/programs`. Copy the `_id` of BCS.
 5. **Create a student.** `POST /api/v1/users/students`:
    ```json
    { "name": "Ayesha Khan", "email": "fa22-bcs-050@university.edu.pk", "regNo": "FA22-BCS-050",
-     "program": "<BSCS id>", "semester": 5, "section": "B" }
+     "program": "<BCS id>", "semester": 5, "section": "B" }
    ```
    The response includes `tempPassword`, and the terminal shows the welcome email.
 6. **Log in as the student** with that temporary password, then try `GET /api/v1/academics/programs`. You get 403 `PASSWORD_CHANGE_REQUIRED`. Change the password, then try `POST /api/v1/users/students` with the student's token: you get **403**, because students do not have `users:manage`.

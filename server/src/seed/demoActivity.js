@@ -112,14 +112,14 @@ async function seedDemoActivity(students, staff) {
     'FA24-BCS-005': { run: async (s) => {
       await Submission.create({ student: s._id, docType: 'intake', status: 'submitted', currentStage: 0, form: intakeForm('Example Mobile (demo)', 'Android Intern'), submittedAt: ago(3) });
     } },
-    // BSSE: interning, marks released.
+    // BSE: interning, marks released.
     'FA24-BSE-002': { faculty: faculty3, pi: programInchargeSe, run: async (s) => {
       await Submission.create({ student: s._id, docType: 'intake', status: 'approved', form: intakeForm('Example Fintech (demo)', 'Backend Intern'), submittedAt: ago(45), decidedAt: ago(42), reviews: inchargeApproval(incharge) });
       await Submission.create({ student: s._id, docType: 'reflective_summary', status: 'approved', file: demoPdf('Reflective summary'), submittedAt: ago(5), decidedAt: ago(4), reviews: approveBy(faculty3) });
       await StudentProfile.updateOne({ _id: s._id }, { internshipStatus: 'interning' });
       await giveMarks(s, 0.64, markers(faculty3), true);
     } },
-    // BSSE: registration approved by the Incharge, waiting for a supervisor
+    // BSE: registration approved by the Incharge, waiting for a supervisor
     // (shows in "Ready for a supervisor" on the Supervisor assignments page).
     'FA24-BSE-003': { run: async (s) => {
       await Submission.create({ student: s._id, docType: 'intake', status: 'approved', form: intakeForm('Example Games (demo)', 'Unity Intern'), submittedAt: ago(4), decidedAt: ago(2), reviews: inchargeApproval(incharge) });

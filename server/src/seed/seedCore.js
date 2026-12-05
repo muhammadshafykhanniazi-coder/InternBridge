@@ -48,9 +48,14 @@ async function seedDemoAcademics() {
     { $setOnInsert: { name: 'Department of Computer Science', code: 'CS' } },
     { upsert: true, returnDocument: 'after' }
   );
+  // Program codes match the middle of registration numbers (FA24-BCS-080 is a BCS student).
+  // Databases seeded before used BSCS and BSSE: rename those in place so nothing is lost.
+  for (const [oldCode, newCode] of [['BS' + 'CS', 'BCS'], ['BS' + 'SE', 'BSE']]) {
+    if (!(await Program.exists({ code: newCode }))) await Program.updateOne({ code: oldCode }, { code: newCode });
+  }
   for (const p of [
-    { code: 'BSCS', name: 'BS Computer Science' },
-    { code: 'BSSE', name: 'BS Software Engineering' },
+    { code: 'BCS', name: 'BS Computer Science' },
+    { code: 'BSE', name: 'BS Software Engineering' },
     { code: 'BAI', name: 'BS Artificial Intelligence' },
     { code: 'BDS', name: 'BS Data Science' },
     { code: 'BCT', name: 'BS Cyber Technology' }, // name is a guess: rename it in the database if your campus uses another

@@ -39,7 +39,7 @@ It prints the logins. The password for all of them is `Demo@12345` (or `DEMO_PAS
 | Role | Email |
 | --- | --- |
 | Internship Committee | ayesha.khan@comsats.edu.pk |
-| Program Incharge (BSCS) | imran.ali@comsats.edu.pk |
+| Program Incharge (BCS) | imran.ali@comsats.edu.pk |
 | HOD (CS) | sana.malik@comsats.edu.pk |
 | Faculty Supervisor 1 (supervises FA24-BCS-001 and 002) | usman.tariq@comsats.edu.pk |
 | Faculty Supervisor 2 (no students yet) | hira.shah@comsats.edu.pk |

@@ -9,7 +9,7 @@ async function main() {
   console.log(`Permissions: ${rp.permissions}, roles: ${rp.roles}`);
 
   const academics = await seedDemoAcademics();
-  console.log(`Demo department ${academics.department} with programs BSCS and BSSE`);
+  console.log(`Demo department ${academics.department} with programs BCS and BSE`);
 
   const incharge = await seedBootstrapIncharge({
     name: process.env.BOOTSTRAP_INCHARGE_NAME || 'Internship Incharge',

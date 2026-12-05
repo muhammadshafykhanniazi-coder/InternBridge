@@ -73,7 +73,7 @@ The unique index allows only one **active** primary per student. If we created t
 
 ## 4. Try it with Postman
 
-Log in as the Program Incharge of BSCS (create one in Step 1 if needed), then:
+Log in as the Program Incharge of BCS (create one in Step 1 if needed), then:
 
 1. `GET /api/v1/faculty`: copy a faculty `_id`.
 2. `GET /api/v1/assignments/unassigned`: copy one or two student `_id`s.
