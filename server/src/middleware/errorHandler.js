@@ -33,6 +33,7 @@ function errorHandler(err, req, res, next) {
 
   const body = { error: { code: error.code, message: error.message } };
   if (error.details) body.error.details = error.details;
+  if (Number.isInteger(err?.attemptsLeft)) body.error.attemptsLeft = err.attemptsLeft;
   res.status(error.status).json(body);
 }
 

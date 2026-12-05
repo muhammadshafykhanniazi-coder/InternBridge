@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import LoginPage from '../pages/LoginPage.jsx';
+import LoginPage, { formatWait } from '../pages/LoginPage.jsx';
 import ChangePasswordPage, { PASSWORD_CHECKS } from '../pages/ChangePasswordPage.jsx';
 import AppShell from '../layouts/AppShell.jsx';
 import { fakeAuth, renderWithAuth, studentUser, hodUser } from './utils.jsx';
@@ -15,6 +15,34 @@ describe('LoginPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is wrong.');
     expect(login).toHaveBeenCalledWith('ali@university.edu.pk', 'nope', { portal: 'student' });
+  });
+
+  test('a wrong password shows how many attempts are left', async () => {
+    const login = vi.fn().mockRejectedValue({ response: { status: 401, data: { error: { code: 'UNAUTHENTICATED', message: 'Email or password is incorrect.', attemptsLeft: 3 } } } });
+    renderWithAuth(<LoginPage />, { auth: fakeAuth({ login }) });
+    await userEvent.type(screen.getByLabelText('Email'), 'ali@university.edu.pk');
+    await userEvent.type(screen.getByLabelText('Password'), 'nope');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('3 attempts left before sign-in is locked for 2 minutes.')).toBeInTheDocument();
+  });
+
+  test('when locked, the button counts down and no login is sent', async () => {
+    const login = vi.fn().mockRejectedValue({ response: { status: 429, data: { error: { code: 'TOO_MANY_REQUESTS', message: 'Too many failed login attempts.', retryAfter: 105 } } } });
+    renderWithAuth(<LoginPage />, { auth: fakeAuth({ login }) });
+    await userEvent.type(screen.getByLabelText('Email'), 'ali@university.edu.pk');
+    await userEvent.type(screen.getByLabelText('Password'), 'nope');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    const button = await screen.findByRole('button', { name: /Try again in 1:4\d/ });
+    expect(button).toBeDisabled();
+    expect(screen.getByText(/Too many failed attempts/)).toBeInTheDocument();
+    expect(login).toHaveBeenCalledTimes(1);
+  });
+
+  test('formatWait shows minutes and seconds', () => {
+    expect(formatWait(120)).toBe('2:00');
+    expect(formatWait(65)).toBe('1:05');
+    expect(formatWait(0.2)).toBe('0:01');
+    expect(formatWait(-3)).toBe('0:00');
   });
 
   test('the Staff tab needs a role and sends it with the login', async () => {
