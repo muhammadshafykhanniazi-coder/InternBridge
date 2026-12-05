@@ -122,7 +122,7 @@ export default function ReviewQueuePage() {
 
   return (
     <>
-      <PageHeader eyebrow="Reviews" title="Review queue" subtitle="Documents waiting for your decision, oldest first. Click a row to open it." chip={data ? items.length : null} />
+      <PageHeader eyebrow="Reviews" title="Review queue" subtitle="Documents waiting for your decision, oldest first. Intake forms and agreements reach the office only after the Faculty Supervisor approves them." chip={data ? items.length : null} />
       <Alert tone="error">{error}</Alert>
       {loading && !data ? (
         <Spinner />

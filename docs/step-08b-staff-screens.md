@@ -90,4 +90,5 @@ A full walk-through for the demo/viva:
 | Marks box missing for you | The marking policy gives your role 0 marks, or the intake form is not approved yet | Check Marking policy, or approve the intake first |
 | "The marking policy is locked…" | Marks were already entered | By design: marks already given must not change meaning |
 | Release button does not appear | Not every evaluator has finalized (site supervisor included) | Wait for the remaining evaluators |
+| Student gets "You do not have a Faculty Supervisor yet" when submitting | Every document goes to the Faculty Supervisor first; with no supervisor it would wait in nobody's queue | Log in as `pi.bscs@...`, assign a supervisor on Supervisor assignments, then submit again |
 | Assignments page has no checkboxes | Only the Program Incharge can assign | Log in as `pi.bscs@...` |

@@ -220,6 +220,7 @@ export default function StudentDashboard() {
           <span className="flex flex-wrap items-center gap-2">
             {me.profile?.regNo && <span className="font-mono">{me.profile.regNo}</span>}
             {me.profile?.program?.code && <Badge>{me.profile.program.code}</Badge>}
+            {me.supervisor ? <span>Supervisor: {me.supervisor.name}</span> : me.supervisor === null && <Badge tone="rose">No supervisor assigned yet</Badge>}
             <Badge tone={interning ? 'green' : 'amber'}>{interning ? 'Doing an internship' : 'Looking for an internship'}</Badge>
           </span>
         }

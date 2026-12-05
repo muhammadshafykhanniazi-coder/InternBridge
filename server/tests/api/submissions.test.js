@@ -282,6 +282,21 @@ describe('Lists and read-only roles', () => {
     expect(res.body.items.map((s) => s.student.regNo)).toEqual(['FA22-BCS-001']);
   });
 
+  test('a student without a Faculty Supervisor can save but not submit; after assignment the faculty sees it', async () => {
+    const draft = await startIntake('student2'); // cs2 has no supervisor in scopeWorld
+    const refused = await as('student2').post(`/api/v1/submissions/${draft._id}/submit`);
+    expect(refused.status).toBe(409);
+    expect(refused.body.error.code).toBe('NO_SUPERVISOR');
+    expect((await Submission.findById(draft._id)).status).toBe('draft');
+    expect((await as('student2').get('/api/v1/me')).body.supervisor).toBeNull();
+
+    await as('pi').post('/api/v1/assignments', { facultyId: String(w.csFaculty._id), studentIds: [String(w.csStudent2._id)] });
+    expect((await as('student2').get('/api/v1/me')).body.supervisor.email).toBe('faculty@university.edu.pk');
+    expect((await as('student2').post(`/api/v1/submissions/${draft._id}/submit`)).status).toBe(200);
+    const queue = await as('faculty').get('/api/v1/submissions?awaiting=me');
+    expect(queue.body.items.map((s) => s.student.regNo)).toContain('FA22-BCS-002');
+  });
+
   test('HOD and Program Incharge can read but not review', async () => {
     const draft = await startIntake();
     await as('student').post(`/api/v1/submissions/${draft._id}/submit`);
