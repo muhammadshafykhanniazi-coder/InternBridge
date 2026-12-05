@@ -1,2 +1,24 @@
 # InternBridge
-This is the repository of internship management system
+
+University internship management system (MERN): seven roles, a 10-stage internship workflow, document approvals and a 100-mark evaluation.
+
+- Design proposal: role permissions, scope rules, schemas, API and roadmap (Claude Doc shared in the project).
+- `server/`: Express + MongoDB API.
+- `docs/`: one beginner-friendly guide per build step.
+
+## Progress
+
+| Step | Status |
+| --- | --- |
+| 1. Identity, roles and permissions | Built, see [docs/step-01-identity-and-permissions.md](docs/step-01-identity-and-permissions.md) |
+| 2. Scope engine | Next |
+
+## Quick start
+
+```bash
+cd server
+npm install
+cp .env.example .env   # then edit MONGODB_URI and JWT_SECRET
+npm run seed
+npm run dev
+```
