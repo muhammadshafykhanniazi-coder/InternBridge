@@ -66,6 +66,14 @@ describe('Student dashboard', () => {
     expect(await screen.findByText('Backend Intern at Acme')).toBeInTheDocument();
     expect(screen.getByText('Doing an internship', { selector: 'h2' }).closest('[aria-current]')).toHaveAttribute('aria-current', 'step');
   });
+  test('a student whose registration form was rejected is told why and is not shown as seeking', async () => {
+    const intake = { _id: 's1', docType: 'intake', status: 'rejected', reviews: [{ decision: 'reject', comment: 'The company is not registered.' }] };
+    mockGet({ '/me/deadlines': { deadlines: [] }, '/submissions': { items: [intake] }, '/opportunities': { opportunities: [] } });
+    renderWithAuth(<StudentDashboard />, { auth: studentAuth({ status: 'rejected' }) });
+    expect(await screen.findByRole('alert')).toHaveTextContent('rejected your registration form: "The company is not registered."');
+    expect(screen.getByText('Registration form rejected')).toBeInTheDocument();
+    expect(screen.queryByText('Looking for an internship', { selector: 'span' })).not.toBeInTheDocument();
+  });
 });
 
 describe('Opportunities page', () => {

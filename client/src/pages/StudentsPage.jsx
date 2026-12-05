@@ -6,14 +6,17 @@ import Badge from '../components/ui/Badge.jsx';
 import Alert from '../components/ui/Alert.jsx';
 import { Spinner } from '../components/ui/Spinner.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import { INTERNSHIP_STATUS, statusInfo } from '../config/internshipStatus.js';
 
 const LIMIT = 20;
+const STATUS_FILTERS = [{ value: '', label: 'All' }, ...Object.entries(INTERNSHIP_STATUS).map(([value, s]) => ({ value, label: s.label }))];
 
 // The student list. The server's scope engine (Step 2) decides which rows come back:
 // a Program Incharge gets their program, an HOD their department, and so on.
 export default function StudentsPage() {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -22,13 +25,13 @@ export default function StudentsPage() {
     let alive = true;
     setError('');
     api
-      .get('/students', { params: { search: query || undefined, page, limit: LIMIT } })
+      .get('/students', { params: { search: query || undefined, internshipStatus: status || undefined, page, limit: LIMIT } })
       .then(({ data: d }) => alive && setData(d))
       .catch((err) => alive && setError(errorMessage(err)));
     return () => {
       alive = false;
     };
-  }, [query, page]);
+  }, [query, status, page]);
 
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
 
@@ -55,6 +58,22 @@ export default function StudentsPage() {
             />
           </div>
         </form>
+        <div role="group" aria-label="Internship status" className="flex flex-wrap gap-2 border-b border-line/60 px-4 py-3">
+          {STATUS_FILTERS.map((f) => (
+            <button
+              key={f.value || 'all'}
+              type="button"
+              aria-pressed={status === f.value}
+              onClick={() => {
+                setStatus(f.value);
+                setPage(1);
+              }}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${status === f.value ? 'bg-white text-accent-ink' : 'text-slate-200 hover:bg-ink-800'}`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
 
         {error && (
           <div className="p-4">
@@ -92,7 +111,7 @@ export default function StudentsPage() {
                       {s.section}
                     </td>
                     <td className="px-4 py-3">
-                      <Badge tone={s.internshipStatus === 'interning' ? 'green' : 'amber'}>{s.internshipStatus === 'interning' ? 'Interning' : 'Seeking'}</Badge>
+                      <Badge tone={statusInfo(s.internshipStatus).tone}>{statusInfo(s.internshipStatus).label}</Badge>
                     </td>
                   </tr>
                 ))}

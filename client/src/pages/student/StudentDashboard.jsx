@@ -5,9 +5,11 @@ import { api } from '../../api/client.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Badge from '../../components/ui/Badge.jsx';
+import Alert from '../../components/ui/Alert.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import CompletenessBar from '../../components/CompletenessBar.jsx';
 import { DOCUMENTS, STATUS } from '../../config/documents.js';
+import { statusInfo } from '../../config/internshipStatus.js';
 
 // Loads a list and gives [] if the call fails, so one failing panel never breaks the page.
 function useList(path, key) {
@@ -48,8 +50,18 @@ function Panel({ active, icon: Icon, eyebrow, title, inactiveNote, children }) {
 
 function SeekingPanel({ active, completeness, opportunities, intake }) {
   const intakeStatus = STATUS[intake?.status ?? 'none'];
+  const rejectedComment = intake?.status === 'rejected' ? intake.reviews?.at(-1)?.comment : null;
   return (
     <Panel active={active} icon={Search} eyebrow="Panel 1" title="Looking for an internship" inactiveNote="Done">
+      {intake?.status === 'rejected' && (
+        <Alert tone="error">
+          The Internship Incharge rejected your registration form{rejectedComment ? `: "${rejectedComment}"` : '.'} Fix it on the{' '}
+          <Link to="/documents" className="font-semibold underline">
+            Documents
+          </Link>{' '}
+          page and send it again.
+        </Alert>
+      )}
       <CompletenessBar completeness={completeness} showItems={false} />
       <ol className="space-y-2 text-sm">
         <li className="flex items-center justify-between gap-3 rounded-xl border border-line/60 px-3 py-2">
@@ -208,6 +220,7 @@ export default function StudentDashboard() {
   const deadlines = useList('/me/deadlines', 'deadlines');
   const submissions = useList('/submissions?limit=100', 'items');
   const opportunities = useList('/opportunities', 'opportunities');
+  const status = statusInfo(me.profile?.internshipStatus);
   const interning = me.profile?.internshipStatus === 'interning';
   const intake = (submissions ?? []).find((s) => s.docType === 'intake');
 
@@ -221,7 +234,7 @@ export default function StudentDashboard() {
             {me.profile?.regNo && <span className="font-mono">{me.profile.regNo}</span>}
             {me.profile?.program?.code && <Badge>{me.profile.program.code}</Badge>}
             {me.supervisor ? <span>Supervisor: {me.supervisor.name}</span> : me.supervisor === null && <Badge tone="rose">No supervisor assigned yet</Badge>}
-            <Badge tone={interning ? 'green' : 'amber'}>{interning ? 'Doing an internship' : 'Looking for an internship'}</Badge>
+            <Badge tone={status.tone}>{status.long}</Badge>
           </span>
         }
         chip={me.completeness ? `Profile ${me.completeness.percent}%` : null}

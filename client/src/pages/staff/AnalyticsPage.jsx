@@ -91,9 +91,10 @@ export default function AnalyticsPage() {
     <>
       <PageHeader eyebrow="Analytics" title="Internship overview" subtitle={`${scopeNote}. Numbers update as students submit documents and receive marks.`} chip={`${students.total} students`} />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <Stat label="Students" value={students.total} />
         <Stat label="Doing an internship" value={students.interning} note={students.total ? `${Math.round((students.interning / students.total) * 100)}% of students` : null} />
+        <Stat label="Looking for an internship" value={students.seeking} note={students.rejected ? `${students.rejected} registration rejected (not counted)` : null} />
         <Stat label="Without a supervisor" value={students.withoutSupervisor} />
         <Stat label="Average marks" value={marks.average ?? '–'} note={`${marks.complete} complete, ${marks.released} released`} />
         <Stat label="Open opportunities" value={openOpportunities} />
@@ -102,12 +103,13 @@ export default function AnalyticsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartCard
           title="Students by program"
-          subtitle="Looking for an internship vs doing one"
+          subtitle="Looking for an internship, doing one, or registration rejected"
           rows={byProgram}
           columns={[
             { key: 'program', label: 'Program' },
             { key: 'seeking', label: 'Looking' },
             { key: 'interning', label: 'Interning' },
+            { key: 'rejected', label: 'Rejected' },
           ]}
         >
           <BarChart data={byProgram} barCategoryGap="30%">
@@ -117,7 +119,8 @@ export default function AnalyticsPage() {
             <Tooltip {...TOOLTIP} />
             <Legend {...legend} />
             <Bar dataKey="seeking" name="Looking" stackId="s" fill={SERIES[0]} stroke="#0f1442" strokeWidth={2} />
-            <Bar dataKey="interning" name="Interning" stackId="s" fill={SERIES[1]} stroke="#0f1442" strokeWidth={2} radius={BAR_RADIUS} />
+            <Bar dataKey="interning" name="Interning" stackId="s" fill={SERIES[1]} stroke="#0f1442" strokeWidth={2} />
+            <Bar dataKey="rejected" name="Rejected" stackId="s" fill={SERIES[2]} stroke="#0f1442" strokeWidth={2} radius={BAR_RADIUS} />
           </BarChart>
         </ChartCard>
 

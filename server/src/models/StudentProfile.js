@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { INTERNSHIP_STATUSES } = require('../constants/internshipStatus');
 
 const studentProfileSchema = new mongoose.Schema(
   {
@@ -16,7 +17,8 @@ const studentProfileSchema = new mongoose.Schema(
     skills: [{ type: String, trim: true }],
     cvFileKey: { type: String },
     photoFileKey: { type: String },
-    internshipStatus: { type: String, enum: ['seeking', 'interning'], default: 'seeking', index: true },
+    // seeking / interning / rejected: see constants/internshipStatus.js.
+    internshipStatus: { type: String, enum: INTERNSHIP_STATUSES, default: 'seeking', index: true },
   },
   { timestamps: true }
 );
